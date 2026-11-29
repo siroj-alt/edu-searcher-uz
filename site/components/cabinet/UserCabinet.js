@@ -8,10 +8,12 @@ import TgLink from '../shared/TgLink';
 import BranchTransfer from './BranchTransfer';
 import { AccountTypeCard, ReferralCard, FamilyTab, DiaryBox, InboxTab, useInbox, IC } from './Extras';
 import { ResultForm } from '../center/PublicExtras';
+import PalettePicker from '../PalettePicker';
+import { CertificatesTab, EnrollMore, IdCardTab, ScheduleTab, WorkLinks } from './ProTabs';
 
-const TABS_STUDENT = [['markazlar', 'Markazlarim'], ['tolov', "To'lovlar"], ['oila', 'Oila'], ['xabarlar', 'Xabarlar'], ['saqlangan', 'Saqlanganlar'], ['profil', 'Profil']];
-const TABS_PARENT = [['farzandlar', 'Farzandlarim'], ['markazlar', 'Arizalar'], ['xabarlar', 'Xabarlar'], ['saqlangan', 'Saqlanganlar'], ['profil', 'Profil']];
-const ALL_TABS = ['markazlar', 'tolov', 'oila', 'xabarlar', 'saqlangan', 'profil', 'farzandlar'];
+const TABS_STUDENT = [['markazlar', 'Markazlarim'], ['karta', 'ID karta'], ['jadval', 'Jadval'], ['tolov', "To'lovlar"], ['sertifikat', 'Sertifikatlar'], ['oila', 'Oila'], ['xabarlar', 'Xabarlar'], ['saqlangan', 'Saqlanganlar'], ['profil', 'Profil']];
+const TABS_PARENT = [['farzandlar', 'Farzandlarim'], ['jadval', 'Jadval'], ['markazlar', 'Arizalar'], ['sertifikat', 'Sertifikatlar'], ['xabarlar', 'Xabarlar'], ['saqlangan', 'Saqlanganlar'], ['profil', 'Profil']];
+const ALL_TABS = ['markazlar', 'karta', 'jadval', 'sertifikat', 'tolov', 'oila', 'xabarlar', 'saqlangan', 'profil', 'farzandlar'];
 const ENR_STATUS = { active: "O'qiyapman", finished: 'Tugatilgan', left: "To'xtatilgan" };
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -95,6 +97,7 @@ export default function UserCabinet({ initialTab = '' }) {
         </div>
       ) : null}
       {me.role === 'user' ? <TgLink compact forStudent /> : null}
+      <WorkLinks />
 
       {tab === 'markazlar' ? (
         !d ? <div className="card muted">Yuklanmoqda...</div> : (
@@ -117,6 +120,7 @@ export default function UserCabinet({ initialTab = '' }) {
                       </div>
                       <BranchTransfer e={x} branches={d.branches[x.center_id] || []} dist={d.dist} transfers={d.tr} onChange={load} />
                       <EnrollActions e={x} onPay={() => setTab('tolov')} />
+                      <EnrollMore e={x} />
                     </div>
                   ))}
                 </div>
@@ -136,6 +140,9 @@ export default function UserCabinet({ initialTab = '' }) {
       ) : null}
 
       {tab === 'farzandlar' ? <FamilyTab mode="parent" /> : null}
+      {tab === 'karta' ? <IdCardTab /> : null}
+      {tab === 'jadval' ? <ScheduleTab /> : null}
+      {tab === 'sertifikat' ? <CertificatesTab /> : null}
       {tab === 'oila' ? <FamilyTab mode="student" /> : null}
       {tab === 'xabarlar' ? <InboxTab inbox={inbox} /> : null}
 
@@ -358,6 +365,11 @@ function ProfileTab({ me }) {
         {pmsg.ok ? <div className="formmsg ok">{pmsg.ok}</div> : null}
         {pmsg.err ? <div className="formmsg err">{pmsg.err}</div> : null}
       </form>
+      <div className="card stack" style={{ marginBottom: 0 }}>
+        <b>Ko'rinish</b>
+        <p className="muted">Rejim va rang mavzusi shu qurilmada saqlanadi.</p>
+        <PalettePicker />
+      </div>
       <div className="card stack" style={{ marginBottom: 0 }}>
         <b>Hisobni o'chirish</b>
         <p className="muted">Profil, arizalar va sharhlaringiz butunlay o'chiriladi.</p>

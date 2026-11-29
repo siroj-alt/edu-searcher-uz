@@ -18,6 +18,7 @@ import CompareToggle from '../../../components/CompareToggle';
 import ShareButton from '../../../components/ShareButton';
 import StickyCta from '../../../components/StickyCta';
 import { TrialBooking, ResultAdd } from '../../../components/center/PublicExtras';
+import SeatWatch from '../../../components/pro/SeatWatch';
 import { Shield, Spark, Stars, Cap } from '../../../components/Glyphs';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ const STALE_DAYS = 60;
 const isStale = (d) => !d || Date.now() - new Date(d).getTime() > STALE_DAYS * 864e5;
 const hoursText = (h) => (h < 1 ? '1 soat ichida' : h < 24 ? `${Math.max(1, Math.round(h))} soat ichida` : `${Math.round(h / 24)} kun ichida`);
 const FIELDS = 'id,name,description,website,telegram,instagram,phone,rating,is_verified,is_featured,is_sponsored,docs_verified,app_discount,refund_policy,owner_id,updated_at,created_at,cover_url,logo_url,center_photos(id,url,thumb_url,is_cover,sort),' +
-  'branches(id,address,phone,lat,lng,region_id),courses(id,name,level,price_monthly,price_updated_at,duration_months,schedule,categories(id,slug,name))';
+  'branches(id,address,phone,lat,lng,region_id),courses(id,name,level,price_monthly,price_updated_at,duration_months,schedule,open_seats,categories(id,slug,name))';
 const REL_FIELDS = 'id,name,rating,phone,telegram,website,is_verified,is_featured,cover_url,logo_url,branches!inner(id,address,lat,lng,region_id),courses(level,price_monthly,categories(slug,name))';
 
 async function getCenter(id) {
@@ -74,7 +75,7 @@ export default async function CenterPage({ params }) {
 
   const regIds = regionIdsOf(c);
   const [revRes, relRes, respRes, legalRes, teachRes, resRes, slotRes] = await Promise.all([
-    supabase.from('center_reviews').select('id,name,stars,comment,created_at').eq('center_id', c.id).eq('status', 'approved').order('created_at', { ascending: false }).limit(50),
+    supabase.rpc('center_reviews_public', { p_center: c.id, p_limit: 50 }),
     regIds.length
       ? supabase.from('centers').select(REL_FIELDS).eq('branches.region_id', regIds[0]).neq('id', c.id).limit(120)
       : Promise.resolve({ data: [] }),
@@ -257,6 +258,7 @@ export default async function CenterPage({ params }) {
                     ) : (
                       <AskButton center={c.id} course={k.id} kind="price" className="btn ghost sm kask">Ariza berish</AskButton>
                     )}
+                    {k.open_seats != null ? <SeatWatch courseId={k.id} seats={k.open_seats} /> : null}
                   </div>
                 ))}
               </div>
@@ -349,7 +351,7 @@ export default async function CenterPage({ params }) {
               <div className="revsum"><span className="big">{revAvg.toFixed(1)}</span><div><Stars value={revAvg} /><div className="muted" style={{ fontSize: 13 }}>{`${reviews.length} ta sharh asosida`}</div></div></div>
               {reviews.map((r) => (
                 <div key={r.id} className="rev">
-                  <div className="rh2"><b>{r.name}</b><small>{fmtDate(r.created_at)}</small></div>
+                  <div className="rh2"><b>{r.name}{r.verified ? <span className="rev-ver" title="Kamida bir oy o'qigan yoki ID karta bilan kamida 4 marta kirgan">Tasdiqlangan o'quvchi</span> : r.is_student ? <span className="rev-st">O'quvchi</span> : null}</b><small>{fmtDate(r.created_at)}</small></div>
                   <Stars value={r.stars} />
                   {r.comment ? <p style={{ marginTop: 6 }}>{r.comment}</p> : null}
                 </div>
