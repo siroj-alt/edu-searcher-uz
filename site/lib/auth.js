@@ -116,7 +116,9 @@ export function monthsFrom(startIso, extra = 1) {
 export const thisMonth = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-01`; };
 
 export const APP_STATUS = { new: 'Yuborildi', contacted: "Bog'lanildi", accepted: 'Qabul qilindi', rejected: 'Rad etildi', cancelled: 'Bekor qilingan' };
-export const PAY_METHOD = { payme: 'Payme', click: 'Click', card: 'Kartaga o\'tkazma', cash: 'Naqd', other: 'Boshqa' };
+export const PAY_METHOD = { payme: 'Payme', click: 'Click', card: 'Kartaga o\'tkazma', bank: 'Bank o\'tkazmasi', cash: 'Naqd', other: 'Boshqa' };
+// O'quvchi to'lay oladigan yagona usullar (bosh admin kiritadi)
+export const PLATFORM_KINDS = { payme: 'Payme', click: 'Click', card: 'Karta', bank: 'Bank hisobi' };
 export const PAY_STATUS = { pending: 'Tekshirilmoqda', paid: "To'langan", rejected: 'Rad etilgan' };
 
 // ===== Google / Apple orqali kirish (Supabase OAuth, PKCE) =====

@@ -17,6 +17,7 @@ const ICONS = {
   reqs: ic(<><path d="M4 21V8l8-5 8 5v13" /><path d="M9 21v-6h6v6" /><path d="M12 9v3M10.5 10.5h3" /></>),
   stats: ic(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
   price: ic(<><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="8" cy="8" r="1.5" /></>),
+  wallet: ic(<><rect x="3" y="6" width="18" height="14" rx="3" /><path d="M3 10h18M16 15h2" /></>),
   bill: ic(<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>),
   move: ic(<><path d="M4 7h13l-3-3M20 17H7l3 3" /></>),
   phone: ic(<><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></>),
@@ -39,7 +40,8 @@ export default function AdminNav() {
       if (live) { setOk(isAdmin); setEmail(session.user.email || ''); }
       if (isAdmin) {
         const { data: c } = await supabase.rpc('admin_counts');
-        if (live && c) setCnt(c);
+        const { count: pp } = await supabase.from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+        if (live && c) setCnt({ ...c, payments_pending: pp || 0 });
       }
     };
     check();
@@ -65,6 +67,7 @@ export default function AdminNav() {
     [ADMIN + '/kochirish', "Filialga ko'chirish", "O'quvchilar arizalari", 'move', cnt.transfers_pending],
     [ADMIN + '/narxlar', "Narxlarni yig'ish", "Narxi kiritilmagan kurslar", 'price'],
     [ADMIN + '/ilova', 'Ilova va kabinet', "Ota-onalar, natijalar, xabar yuborish", 'phone', cnt.results_pending],
+    [ADMIN + '/tolovlar', "To'lovlar", "Tasdiqlash, rekvizitlar, markazlarga to'lov", 'wallet', cnt.payments_pending],
     [ADMIN + '/hisob', 'Oylik hisob', "Tasdiqlangan o'quvchilar bo'yicha", 'bill'],
     [ADMIN + '/statistika', 'Statistika', "Tashriflar va qiziqishlar", 'stats'],
     [ADMIN + '/sozlamalar', 'Sozlamalar', 'Google, Yandex, Metrika, tarif', 'gear']

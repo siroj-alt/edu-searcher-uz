@@ -3,38 +3,31 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { rpcMsg, fmtSum, fmtDay, fmtMonth, PAY_METHOD, PAY_STATUS } from '../../lib/auth';
 
-const nz = (v) => (v && String(v).trim() ? String(v).trim() : null);
+const digits = (v) => String(v || '').replace(/\D/g, '');
 
-// Markaz: o'quvchilar yuborgan to'lovlarni tasdiqlash, to'lovlar tarixi va to'lov rekvizitlari
-export default function Payments({ centerId, onChange }) {
+// Markaz: o'quvchilar to'lovlari (EduSearcher orqali), markazga o'tkazmalar va markazning hisob raqami
+export default function Payments({ centerId }) {
   const [rows, setRows] = useState(null);
+  const [info, setInfo] = useState(null);
   const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(0);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('payments')
-      .select('id,period,amount,method,status,note,created_at,confirmed_at,enrollments(full_name,phone,course_name,group_name)')
-      .eq('center_id', centerId).order('created_at', { ascending: false }).limit(500);
-    if (error) { setErr("To'lovlarni yuklab bo'lmadi."); setRows([]); return; }
-    setErr(''); setRows(data || []);
+    const [p, i] = await Promise.all([
+      supabase.from('payments')
+        .select('id,period,amount,method,status,note,created_at,confirmed_at,enrollments(full_name,phone,course_name,group_name)')
+        .eq('center_id', centerId).order('created_at', { ascending: false }).limit(500),
+      supabase.rpc('center_payouts_info', { p_center: centerId })
+    ]);
+    if (p.error) { setErr("To'lovlarni yuklab bo'lmadi."); setRows([]); } else { setErr(''); setRows(p.data || []); }
+    setInfo(i.error ? { error: rpcMsg(i.error) } : i.data);
   }, [centerId]);
-  useEffect(() => { setRows(null); load(); }, [load]);
-
-  async function decide(id, status) {
-    if (status === 'rejected' && !confirm("To'lovni rad etasizmi? O'quvchi qayta yuborishi mumkin bo'ladi.")) return;
-    setBusy(id);
-    const { error } = await supabase.rpc('confirm_payment', { p_id: id, p_status: status });
-    setBusy(0);
-    if (error) return setErr(rpcMsg(error));
-    load(); onChange?.();
-  }
+  useEffect(() => { setRows(null); setInfo(null); load(); }, [load]);
 
   const pending = (rows || []).filter((r) => r.status === 'pending');
-  const done = (rows || []).filter((r) => r.status !== 'pending');
-  const table = (list, actions) => (
+  const table = (list) => (
     <div className="card ascroll" style={{ padding: 0 }}>
       <table className="atable">
-        <thead><tr><th>Sana</th><th>O'quvchi</th><th>Kurs</th><th>Oy</th><th>Summa</th><th>Usul / izoh</th><th>{actions ? '' : 'Holat'}</th></tr></thead>
+        <thead><tr><th>Sana</th><th>O'quvchi</th><th>Kurs</th><th>Oy</th><th>Summa</th><th>Usul</th><th>Holat</th></tr></thead>
         <tbody>
           {list.map((r) => (
             <tr key={r.id} className={r.status === 'pending' ? 'new' : ''}>
@@ -43,20 +36,8 @@ export default function Payments({ centerId, onChange }) {
               <td>{r.enrollments?.course_name}{r.enrollments?.group_name ? <div className="muted">{r.enrollments.group_name}</div> : null}</td>
               <td style={{ whiteSpace: 'nowrap' }}>{fmtMonth(r.period)}</td>
               <td style={{ whiteSpace: 'nowrap' }}><b>{fmtSum(r.amount)}</b></td>
-              <td>{PAY_METHOD[r.method] || r.method}{r.note ? <div className="muted">{r.note}</div> : null}</td>
-              <td>
-                {actions ? (
-                  <div className="acts">
-                    <button type="button" className="btn sm" disabled={busy === r.id} onClick={() => decide(r.id, 'paid')}>Tasdiqlash</button>
-                    <button type="button" className="btn ghost sm" disabled={busy === r.id} onClick={() => decide(r.id, 'rejected')}>Rad etish</button>
-                  </div>
-                ) : (
-                  <div className="acts">
-                    <span className={'pillst ' + (r.status === 'rejected' ? 'rejected' : '')}>{PAY_STATUS[r.status]}</span>
-                    {r.status === 'paid' ? <button type="button" className="btn ghost sm" disabled={busy === r.id} onClick={() => decide(r.id, 'rejected')}>Bekor qilish</button> : null}
-                  </div>
-                )}
-              </td>
+              <td>{PAY_METHOD[r.method] || r.method}</td>
+              <td><span className={'pillst ' + (r.status === 'rejected' ? 'rejected' : '')}>{PAY_STATUS[r.status]}</span></td>
             </tr>
           ))}
         </tbody>
@@ -66,65 +47,104 @@ export default function Payments({ centerId, onChange }) {
 
   return (
     <>
-      {err ? <div className="formmsg err" style={{ marginBottom: 12 }}>{err}</div> : null}
-      <div className="sec" style={{ marginTop: 6 }}><h2>Tasdiqlash kutilmoqda{pending.length ? ` (${pending.length})` : ''}</h2><i /></div>
-      {rows === null ? <div className="card muted">Yuklanmoqda...</div> : pending.length ? table(pending, true)
-        : <div className="card muted">Tasdiqlanishi kerak bo'lgan to'lov yo'q. O'quvchi kabinetida «To'lov qildim» ni bossa, to'lov shu yerda paydo bo'ladi.</div>}
+      <div className="card" style={{ marginTop: 6 }}>
+        <b>To'lovlar EduSearcher orqali qabul qilinadi</b>
+        <p className="muted" style={{ margin: '4px 0 0' }}>O'quvchilar barcha markazlar uchun yagona EduSearcher rekvizitlariga to'laydi. To'lovni EduSearcher ma'muriyati tasdiqlaydi, so'ng pul quyidagi hisob raqamingizga o'tkaziladi. Birinchi to'lov tasdiqlangach o'quvchi to'liq qabul qilinadi va ID karta oladi.</p>
+      </div>
+      {err ? <div className="formmsg err" style={{ margin: '12px 0' }} role="alert">{err}</div> : null}
 
-      <div className="sec"><h2>To'lov rekvizitlari</h2><i /></div>
-      <PayInfo centerId={centerId} />
+      <div className="sec"><h2>Hisob-kitob</h2><i /></div>
+      {info === null ? <div className="card muted">Yuklanmoqda...</div> : info.error ? <div className="formmsg err">{info.error}</div> : (
+        <div className="two">
+          <div className="card"><div className="muted">O'quvchilardan tushgan (tasdiqlangan)</div><b style={{ fontSize: 22 }}>{fmtSum(info.collected)}</b></div>
+          <div className="card"><div className="muted">Sizga o'tkazilgan{info.fee ? ` · xizmat haqi ${fmtSum(info.fee)}` : ''}</div><b style={{ fontSize: 22 }}>{fmtSum(info.paid_out)}</b>
+            <div className="muted">O'tkazilishi kutilmoqda: <b>{fmtSum(info.balance)}</b></div></div>
+        </div>
+      )}
 
-      <div className="sec"><h2>To'lovlar tarixi</h2><i /></div>
-      {rows === null ? null : done.length ? table(done, false) : <div className="card muted">Hali to'lov yo'q.</div>}
+      <div className="sec"><h2>Pul qabul qiladigan hisob raqamingiz</h2><i /></div>
+      {info && !info.error ? <PayoutAccount centerId={centerId} acc={info.account} onSaved={load} /> : null}
+
+      {info && !info.error && info.payouts?.length ? (
+        <>
+          <div className="sec"><h2>Sizga o'tkazilgan to'lovlar</h2><i /></div>
+          <div className="card ascroll" style={{ padding: 0 }}>
+            <table className="atable">
+              <thead><tr><th>Sana</th><th>Oy</th><th>Summa</th><th>Xizmat haqi</th><th>Hujjat</th></tr></thead>
+              <tbody>{info.payouts.map((p) => (
+                <tr key={p.id}><td>{fmtDay(p.paid_on)}</td><td>{fmtMonth(p.period)}</td><td><b>{fmtSum(p.amount)}</b></td><td>{fmtSum(p.fee)}</td><td>{p.reference || ''}{p.note ? <div className="muted">{p.note}</div> : null}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
+
+      <div className="sec"><h2>O'quvchilar to'lovlari{pending.length ? ` (${pending.length} ta tekshirilmoqda)` : ''}</h2><i /></div>
+      {rows === null ? <div className="card muted">Yuklanmoqda...</div> : rows.length ? table(rows) : <div className="card muted">Hali to'lov yo'q.</div>}
     </>
   );
 }
 
-// O'quvchilar kabinetida ko'rinadigan rekvizitlar: Payme / Click havolasi yoki karta
-function PayInfo({ centerId }) {
-  const [f, setF] = useState(null);
-  const [msg, setMsg] = useState({ ok: '', err: '' });
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setF(null);
-    supabase.from('center_payment_info').select('payme_url,click_url,card_number,card_holder,note').eq('center_id', centerId).maybeSingle().then(({ data }) => {
-      setF({ payme_url: data?.payme_url || '', click_url: data?.click_url || '', card_number: data?.card_number || '', card_holder: data?.card_holder || '', note: data?.note || '' });
-    });
-  }, [centerId]);
+// Markaz hisob raqamini faqat kiritadi; saqlangandan keyin u yashirin (oxirgi 4 raqam) ko'rinadi.
+function PayoutAccount({ centerId, acc, onSaved }) {
+  const [edit, setEdit] = useState(!acc?.exists);
+  const [f, setF] = useState({ holder: acc?.holder || '', bank: acc?.bank_name || '', account: '', mfo: '', inn: '', card: '', note: '' });
+  const [st, setSt] = useState({ busy: false, err: '', ok: '' });
+  const set = (k, max) => (e) => setF({ ...f, [k]: max ? digits(e.target.value).slice(0, max) : e.target.value });
 
   async function save(e) {
-    e.preventDefault(); setMsg({ ok: '', err: '' });
-    for (const k of ['payme_url', 'click_url']) {
-      if (f[k].trim() && !/^https:\/\//i.test(f[k].trim())) return setMsg({ ok: '', err: "Havola https:// bilan boshlanishi kerak." });
-    }
-    if (f.card_number.trim() && !/^[0-9 ]{12,23}$/.test(f.card_number.trim())) return setMsg({ ok: '', err: "Karta raqamini to'g'ri kiriting (faqat raqamlar)." });
-    setBusy(true);
-    const { error } = await supabase.from('center_payment_info').upsert({
-      center_id: centerId, payme_url: nz(f.payme_url), click_url: nz(f.click_url), card_number: nz(f.card_number),
-      card_holder: nz(f.card_holder), note: nz(f.note), updated_at: new Date().toISOString()
-    }, { onConflict: 'center_id' });
-    setBusy(false);
-    setMsg(error ? { ok: '', err: "Saqlanmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring." } : { ok: 'Saqlandi.', err: '' });
+    e.preventDefault();
+    const fail = (m) => setSt({ busy: false, err: m, ok: '' });
+    if (f.holder.trim().length < 2) return fail('Hisob egasini (tashkilot yoki tadbirkor nomini) kiriting.');
+    if (!f.account && !f.card) return fail('Hisob raqami yoki karta raqamini kiriting.');
+    if (f.account && f.account.length !== 20) return fail("Hisob raqami 20 ta raqamdan iborat bo'lishi kerak.");
+    if (f.account && f.mfo.length !== 5) return fail("MFO 5 ta raqamdan iborat bo'lishi kerak.");
+    if (f.inn && f.inn.length !== 9) return fail("STIR 9 ta raqamdan iborat bo'lishi kerak.");
+    if (f.card && f.card.length !== 16) return fail("Karta raqami 16 ta raqamdan iborat bo'lishi kerak.");
+    setSt({ busy: true, err: '', ok: '' });
+    const { error } = await supabase.rpc('center_set_payout_account', {
+      p_center: centerId, p_holder: f.holder.trim(), p_bank: f.bank.trim() || null, p_account: f.account || null, p_mfo: f.mfo || null,
+      p_inn: f.inn || null, p_card: f.card || null, p_note: f.note.trim() || null
+    });
+    if (error) return fail(rpcMsg(error, "Saqlanmadi. Ma'lumotlarni tekshiring."));
+    setSt({ busy: false, err: '', ok: "Saqlandi. Hisob raqamingiz faqat EduSearcher ma'muriyatiga ko'rinadi." });
+    setEdit(false);
+    setF((x) => ({ ...x, account: '', mfo: '', inn: '', card: '' }));
+    onSaved();
   }
 
-  if (!f) return <div className="card muted">Yuklanmoqda...</div>;
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  if (!edit && acc?.exists) {
+    return (
+      <div className="card stack">
+        <div><b>{acc.holder}</b>{acc.bank_name ? <span className="muted"> · {acc.bank_name}</span> : null}</div>
+        <div className="muted">{[acc.account ? `Hisob raqami ${acc.account}` : '', acc.card ? `Karta ${acc.card}` : '', acc.has_inn ? 'STIR kiritilgan' : ''].filter(Boolean).join(' · ')}</div>
+        <div className="muted">Xavfsizlik uchun to'liq raqam bu yerda ko'rsatilmaydi — uni faqat EduSearcher ma'muriyati ko'radi.{acc.updated_at ? ` Oxirgi o'zgarish: ${fmtDay(acc.updated_at)}.` : ''}</div>
+        <button type="button" className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => { setEdit(true); setSt({ busy: false, err: '', ok: '' }); }}>Yangi hisob raqamini kiritish</button>
+        {st.ok ? <div className="formmsg ok">{st.ok}</div> : null}
+      </div>
+    );
+  }
   return (
     <form className="card stack" onSubmit={save}>
-      <p className="muted">O'quvchi «To'lash» tugmasini bosganda shu rekvizitlar ko'rsatiladi. Payme yoki Click'dagi to'lov havolangizni va (yoki) karta raqamingizni kiriting.</p>
+      <p className="muted" style={{ margin: 0 }}>EduSearcher o'quvchilardan tushgan pulni shu hisobga o'tkazadi. Kiritilgan raqam boshqa hech kimga, jumladan o'quvchilarga ko'rinmaydi.</p>
       <div className="two">
-        <label>Payme to'lov havolasi<input value={f.payme_url} onChange={set('payme_url')} maxLength={300} placeholder="https://payme.uz/..." /></label>
-        <label>Click to'lov havolasi<input value={f.click_url} onChange={set('click_url')} maxLength={300} placeholder="https://my.click.uz/..." /></label>
+        <label>Hisob egasi (MChJ yoki YaTT nomi)<input value={f.holder} onChange={set('holder')} maxLength={120} autoComplete="off" /></label>
+        <label>Bank nomi<input value={f.bank} onChange={set('bank')} maxLength={120} autoComplete="off" /></label>
       </div>
       <div className="two">
-        <label>Karta raqami<input value={f.card_number} onChange={set('card_number')} maxLength={23} inputMode="numeric" placeholder="8600 0000 0000 0000" /></label>
-        <label>Karta egasi<input value={f.card_holder} onChange={set('card_holder')} maxLength={80} placeholder="Ism familiya" /></label>
+        <label>Hisob raqami (20 raqam)<input value={f.account} onChange={set('account', 20)} inputMode="numeric" autoComplete="off" /></label>
+        <label>MFO (5 raqam)<input value={f.mfo} onChange={set('mfo', 5)} inputMode="numeric" autoComplete="off" /></label>
       </div>
-      <label>Izoh (ixtiyoriy)<input value={f.note} onChange={set('note')} maxLength={300} placeholder="Masalan: to'lov har oyning 5-sanasigacha qabul qilinadi" /></label>
-      <button className="btn sm" disabled={busy}>Saqlash</button>
-      {msg.ok ? <div className="formmsg ok">{msg.ok}</div> : null}
-      {msg.err ? <div className="formmsg err">{msg.err}</div> : null}
+      <div className="two">
+        <label>STIR (ixtiyoriy)<input value={f.inn} onChange={set('inn', 9)} inputMode="numeric" autoComplete="off" /></label>
+        <label>Yoki karta raqami (16 raqam)<input value={f.card} onChange={set('card', 16)} inputMode="numeric" autoComplete="off" /></label>
+      </div>
+      <label>Izoh (ixtiyoriy)<input value={f.note} onChange={set('note')} maxLength={300} /></label>
+      <div className="row" style={{ justifyContent: 'flex-start' }}>
+        <button className="btn sm" disabled={st.busy}>Saqlash</button>
+        {acc?.exists ? <button type="button" className="btn ghost sm" onClick={() => setEdit(false)}>Bekor qilish</button> : null}
+      </div>
+      {st.err ? <div className="formmsg err" role="alert">{st.err}</div> : null}
     </form>
   );
 }

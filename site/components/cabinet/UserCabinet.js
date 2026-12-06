@@ -43,7 +43,7 @@ export default function UserCabinet({ initialTab = '' }) {
     const ids = [...new Set((e.data || []).map((x) => x.center_id))];
     const actIds = [...new Set((e.data || []).filter((x) => x.status === 'active').map((x) => x.center_id))];
     const [info, br, trs] = await Promise.all([
-      ids.length ? supabase.from('center_payment_info').select('*').in('center_id', ids) : { data: [] },
+      supabase.from('platform_pay_methods').select('id,kind,title,pay_url,card_number,holder,bank_name,account_no,mfo,inn,note').eq('active', true).order('sort').order('id'),
       actIds.length ? supabase.from('branches').select('id,center_id,address,district_id').in('center_id', actIds) : { data: [] },
       supabase.from('enrollment_transfers').select('id,enrollment_id,to_branch_id,status,admin_note,wanted_from,created_at,decided_at').eq('user_id', me.id).order('created_at', { ascending: false }).limit(100)
     ]);
@@ -53,7 +53,7 @@ export default function UserCabinet({ initialTab = '' }) {
     for (const b of br.data || []) (branches[b.center_id] = branches[b.center_id] || []).push(b);
     setErr('');
     setD({
-      apps: a.data || [], enr: e.data || [], pays: p.data || [], info: Object.fromEntries((info.data || []).map((x) => [x.center_id, x])),
+      apps: a.data || [], enr: e.data || [], pays: p.data || [], methods: info.data || [],
       branches, dist: Object.fromEntries((ds.data || []).map((x) => [x.id, x.name])), tr: trs.data || []
     });
   }, [me]);
@@ -102,6 +102,7 @@ export default function UserCabinet({ initialTab = '' }) {
       {tab === 'markazlar' ? (
         !d ? <div className="card muted">Yuklanmoqda...</div> : (
           <>
+            <Offers onDone={() => { load(); setTab('tolov'); }} />
             {active.length ? (
               <>
                 <div className="sec" style={{ marginTop: 10 }}><h2>O'qiyotgan kurslarim</h2><i /></div>
@@ -229,16 +230,18 @@ function PaymentsTab({ d, onChange }) {
   return (
     <>
       <p className="muted" style={{ marginBottom: 14 }}>
-        To'lovni markaz ko'rsatgan usulda (Payme, Click yoki karta) amalga oshiring va «To'lov qildim» tugmasini bosing. Markaz tasdiqlagach, holat «To'langan» ga o'zgaradi.
+        Barcha markazlar uchun to'lov EduSearcher'ning yagona rekvizitlariga qilinadi. To'lab bo'lgach «To'lov qildim» ni bosing — to'lov tekshirilgach holat «To'langan» bo'ladi, birinchi to'lovdan keyin esa ID karta beriladi.
       </p>
-      {list.map((e) => <EnrollPay key={e.id} e={e} pays={d.pays.filter((p) => p.enrollment_id === e.id)} info={d.info[e.center_id]} onChange={onChange} />)}
+      {list.map((e) => <EnrollPay key={e.id} e={e} pays={d.pays.filter((p) => p.enrollment_id === e.id)} methods={d.methods} onChange={onChange} />)}
     </>
   );
 }
 
-function EnrollPay({ e, pays, info, onChange }) {
+function EnrollPay({ e, pays, methods, onChange }) {
   const [open, setOpen] = useState('');
-  const [method, setMethod] = useState(info?.payme_url ? 'payme' : info?.click_url ? 'click' : info?.card_number ? 'card' : 'cash');
+  const [pick, setPick] = useState(methods[0]?.id || 0);
+  const sel = methods.find((x) => x.id === pick) || methods[0];
+  const method = sel?.kind || '';
   const [note, setNote] = useState('');
   const [st, setSt] = useState({ busy: false, err: '' });
   const [copied, setCopied] = useState(false);
@@ -251,14 +254,15 @@ function EnrollPay({ e, pays, info, onChange }) {
   const months = monthsFrom(e.started_on, ahead).filter((m) => !endIso || m <= endIso).slice(0, 12);
 
   async function report(period) {
+    if (!sel) return setSt({ busy: false, err: "To'lov usullari hali sozlanmagan. Birozdan so'ng qayta urinib ko'ring." });
     setSt({ busy: true, err: '' });
     const { error } = await supabase.rpc('report_payment', { p_enrollment: e.id, p_period: period, p_method: method, p_note: note.trim() || null });
     if (error) return setSt({ busy: false, err: rpcMsg(error, "To'lov yuborilmadi. Qayta urinib ko'ring.") });
     setSt({ busy: false, err: '' }); setOpen(''); setNote('');
     onChange();
   }
-  function copy() {
-    try { navigator.clipboard.writeText(String(info.card_number).replace(/\s/g, '')); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* nusxalab bo'lmasa raqam ko'rinib turibdi */ }
+  function copy(v) {
+    try { navigator.clipboard.writeText(String(v).replace(/\s/g, '')); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* nusxalab bo'lmasa raqam ko'rinib turibdi */ }
   }
 
   return (
@@ -286,29 +290,39 @@ function EnrollPay({ e, pays, info, onChange }) {
               {open === m && state === 'none' ? (
                 <div className="paybox">
                   <div className="row"><span className="muted">To'lov summasi</span><b style={{ fontSize: 18 }}>{fmtSum(e.monthly_fee)}</b></div>
-                  {info && (info.payme_url || info.click_url || info.card_number) ? (
-                    <div className="payopts">
-                      {info.payme_url ? <a className="btn sm" href={info.payme_url} {...ext} onClick={() => setMethod('payme')}>Payme orqali to'lash</a> : null}
-                      {info.click_url ? <a className="btn sm" href={info.click_url} {...ext} onClick={() => setMethod('click')}>Click orqali to'lash</a> : null}
-                      {info.card_number ? (
+                  {methods.length ? (
+                    <>
+                      <div className="payopts" role="radiogroup" aria-label="To'lov usuli">
+                        {methods.map((x) => (
+                          <button key={x.id} type="button" role="radio" aria-checked={sel?.id === x.id} className={'btn sm' + (sel?.id === x.id ? '' : ' ghost')} onClick={() => setPick(x.id)}>{x.title}</button>
+                        ))}
+                      </div>
+                      {sel ? (
                         <div className="paycard">
-                          <span className="muted">Karta raqami{info.card_holder ? ` (${info.card_holder})` : ''}</span>
-                          <b>{info.card_number}</b>
-                          <button type="button" className="btn ghost sm" onClick={() => { copy(); setMethod('card'); }}>{copied ? 'Nusxalandi' : 'Nusxalash'}</button>
+                          {sel.kind === 'payme' || sel.kind === 'click' ? (
+                            <a className="btn sm" href={sel.pay_url} {...ext}>{sel.kind === 'payme' ? "Payme'da to'lash" : "Click'da to'lash"}</a>
+                          ) : sel.kind === 'card' ? (
+                            <>
+                              <span className="muted">Karta raqami ({sel.holder})</span>
+                              <b>{String(sel.card_number).replace(/(\d{4})(?=\d)/g, '$1 ')}</b>
+                              <button type="button" className="btn ghost sm" onClick={() => copy(sel.card_number)}>{copied ? 'Nusxalandi' : 'Nusxalash'}</button>
+                            </>
+                          ) : (
+                            <>
+                              <span className="muted">{sel.holder}{sel.bank_name ? ` · ${sel.bank_name}` : ''}</span>
+                              <b>{sel.account_no}</b>
+                              <span className="muted">MFO {sel.mfo}{sel.inn ? ` · STIR ${sel.inn}` : ''}</span>
+                              <button type="button" className="btn ghost sm" onClick={() => copy(sel.account_no)}>{copied ? 'Nusxalandi' : 'Nusxalash'}</button>
+                            </>
+                          )}
                         </div>
                       ) : null}
-                    </div>
-                  ) : <p className="muted" style={{ fontSize: 13.5 }}>Markaz onlayn to'lov rekvizitlarini hali kiritmagan. To'lovni markazning o'zida amalga oshirib, shu yerda belgilab qo'yishingiz mumkin.</p>}
-                  {info?.note ? <p className="muted" style={{ fontSize: 13.5 }}>{info.note}</p> : null}
-                  <div className="two">
-                    <label>To'lov usuli
-                      <select value={method} onChange={(ev) => setMethod(ev.target.value)}>
-                        {Object.entries(PAY_METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                      </select>
-                    </label>
-                    <label>Chek raqami yoki izoh (ixtiyoriy)<input value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={300} /></label>
-                  </div>
-                  <button type="button" className="btn" disabled={st.busy} onClick={() => report(m)}>{st.busy ? 'Yuborilmoqda...' : "To'lov qildim"}</button>
+                      {sel?.note ? <p className="muted" style={{ fontSize: 13.5 }}>{sel.note}</p> : null}
+                      <p className="muted" style={{ fontSize: 13.5 }}>To'lov izohiga markaz nomi va ismingizni yozing.</p>
+                      <label>Chek raqami yoki izoh<input value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={300} placeholder="Masalan: chek №12345" /></label>
+                    </>
+                  ) : <p className="muted" style={{ fontSize: 13.5 }}>To'lov usullari hali sozlanmagan. Birozdan so'ng qayta kiring.</p>}
+                  <button type="button" className="btn" disabled={st.busy || !sel} onClick={() => report(m)}>{st.busy ? 'Yuborilmoqda...' : "To'lov qildim"}</button>
                   {st.err ? <div className="formmsg err">{st.err}</div> : null}
                 </div>
               ) : null}
@@ -375,6 +389,46 @@ function ProfileTab({ me }) {
         <p className="muted">Profil, arizalar va sharhlaringiz butunlay o'chiriladi.</p>
         <Link className="btn danger sm" href="/hisobni-ochirish">Hisobni o'chirish</Link>
       </div>
+    </div>
+  );
+}
+
+// Bepul sinov darsidan keyin: kursni sotib olish taklifi
+function Offers({ onDone }) {
+  const [list, setList] = useState([]);
+  const [busy, setBusy] = useState(0);
+  const [err, setErr] = useState('');
+  const load = useCallback(() => { supabase.rpc('my_offers').then(({ data }) => setList(Array.isArray(data) ? data : [])); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!list.length) return null;
+  async function buy(o) {
+    if (!confirm(`${o.center} — ${o.course}. Oylik to'lov ${o.price ? fmtSum(o.price) : '—'}. Kursga yozilasizmi? Birinchi oylik to'lovdan keyin to'liq qabul qilinasiz.`)) return;
+    setBusy(o.id); setErr('');
+    const { error } = await supabase.rpc('buy_course', { p_application: o.id });
+    setBusy(0);
+    if (error) return setErr(rpcMsg(error, "Yozilib bo'lmadi. Qayta urinib ko'ring."));
+    onDone();
+  }
+  async function later(o) {
+    setBusy(o.id);
+    await supabase.rpc('dismiss_offer', { p_application: o.id });
+    setBusy(0); load();
+  }
+  return (
+    <div className="stack" style={{ marginTop: 10 }}>
+      {list.map((o) => (
+        <div key={o.id} className="card stack" style={{ borderColor: 'var(--accent)' }}>
+          <b style={{ fontSize: 17 }}>Sinov darsi qanday o'tdi?</b>
+          <span className="muted">{o.center} · {o.course}{o.price ? ` · ${fmtSum(o.price)}/oy` : ''}{o.discount ? ` · birinchi oy −${o.discount}%` : ''}</span>
+          <span className="muted">Yoqqan bo'lsa, kursni hoziroq davom ettiring: birinchi oylik to'lovdan keyin to'liq qabul qilinasiz va ID karta olasiz.</span>
+          <div className="acts">
+            <button type="button" className="btn sm" disabled={busy === o.id || !o.price} onClick={() => buy(o)}>Kursni sotib olish</button>
+            <button type="button" className="btn ghost sm" disabled={busy === o.id} onClick={() => later(o)}>Hozircha yo'q</button>
+          </div>
+          {!o.price ? <span className="muted">Markaz kurs narxini hali kiritmagan — markaz bilan bog'laning.</span> : null}
+        </div>
+      ))}
+      {err ? <div className="formmsg err" role="alert">{err}</div> : null}
     </div>
   );
 }

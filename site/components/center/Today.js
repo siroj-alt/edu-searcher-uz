@@ -54,7 +54,7 @@ export default function Today({ center, ov, onTab }) {
           <small>{due.length ? `${due.length} ta qo'ng'iroq rejada` : "javob kutmoqda"}</small>
         </button>
         <button type="button" className={'cx-kpi' + (ov?.payments_pending ? ' hot' : '')} onClick={() => onTab('tolovlar')}>
-          <span className="k">To'lov tasdiqlash</span><b>{ov?.payments_pending || 0}</b>
+          <span className="k">To'lov tekshirilmoqda</span><b>{ov?.payments_pending || 0}</b>
           <small>o'quvchilar «to'ladim» degan</small>
         </button>
         <button type="button" className={'cx-kpi' + ((f?.debtors || []).length ? ' warn' : '')} onClick={() => onTab('moliya')}>

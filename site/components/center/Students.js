@@ -77,13 +77,11 @@ export default function Students({ centerId, onChange }) {
                         <td><span className={'pillst ' + (x.status === 'active' ? '' : 'rejected')}>{ST[x.status]}</span></td>
                         <td>
                           <div className="acts">
-                            <button type="button" className="btn sm" onClick={() => setOpen(mode === 'pay' ? null : { id: x.id, mode: 'pay' })}>To'lov qabul qilish</button>
                             <button type="button" className="btn ghost sm" onClick={() => setOpen(mode === 'edit' ? null : { id: x.id, mode: 'edit' })}>Tahrirlash</button>
                           </div>
                         </td>
                       </tr>
                       {mode === 'edit' ? <tr><td colSpan={multi ? 8 : 7}><EditForm x={x} branches={branches} onDone={changed} onCancel={() => setOpen(null)} /></td></tr> : null}
-                      {mode === 'pay' ? <tr><td colSpan={multi ? 8 : 7}><PayForm x={x} onDone={changed} onCancel={() => setOpen(null)} /></td></tr> : null}
                     </RowGroup>
                   );
                 })}
@@ -140,42 +138,3 @@ function EditForm({ x, branches, onDone, onCancel }) {
   );
 }
 
-// To'lovni markaz o'zi kiritadi (masalan, naqd olganda)
-function PayForm({ x, onDone, onCancel }) {
-  const months = monthsFrom(x.started_on, 1).slice(0, 24);
-  const [f, setF] = useState({ period: months.includes(thisMonth()) ? thisMonth() : months[0] || thisMonth(), amount: x.monthly_fee ? String(x.monthly_fee) : '', method: 'cash', note: '' });
-  const [st, setSt] = useState({ busy: false, err: '' });
-  async function submit(e) {
-    e.preventDefault();
-    const amount = Math.round(Number(f.amount));
-    if (!Number.isFinite(amount) || amount <= 0) return setSt({ busy: false, err: 'Summani kiriting.' });
-    setSt({ busy: true, err: '' });
-    const { error } = await supabase.rpc('record_payment', { p_enrollment: x.id, p_period: f.period, p_amount: amount, p_method: f.method, p_note: f.note.trim() || null });
-    if (error) return setSt({ busy: false, err: rpcMsg(error) });
-    onDone();
-  }
-  return (
-    <form className="subform" onSubmit={submit}>
-      <b>{x.full_name}: to'lovni qabul qilish</b>
-      <div className="fgrid2">
-        <label>Qaysi oy uchun
-          <select value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}>
-            {months.map((m) => <option key={m} value={m}>{fmtMonth(m)}</option>)}
-          </select>
-        </label>
-        <label>Summa (so'm)<input value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} type="number" min="0" step="1000" /></label>
-        <label>To'lov usuli
-          <select value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })}>
-            {Object.entries(PAY_METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </label>
-        <label>Izoh (ixtiyoriy)<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={300} /></label>
-      </div>
-      <div className="row" style={{ justifyContent: 'flex-start' }}>
-        <button className="btn sm" disabled={st.busy}>To'langan deb belgilash</button>
-        <button type="button" className="btn ghost sm" onClick={onCancel}>Bekor qilish</button>
-      </div>
-      {st.err ? <div className="formmsg err">{st.err}</div> : null}
-    </form>
-  );
-}
