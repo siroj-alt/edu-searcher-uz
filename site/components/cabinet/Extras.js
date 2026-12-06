@@ -273,7 +273,8 @@ export function DiaryBox({ enrollmentId }) {
 const KIND = {
   new_course: ['#7950F2', IC.spark], price_drop: ['#0F9D6B', IC.percent], application: ['#228BE6', IC.send],
   payment_due: ['#F08C00', IC.wallet], homework: ['#1098AD', IC.book], absent: ['#E03131', IC.info],
-  referral: ['#D6336C', IC.gift], family: ['#5C7CFA', IC.family], announce: ['#0F7B55', IC.bell]
+  referral: ['#D6336C', IC.gift], family: ['#5C7CFA', IC.family], announce: ['#0F7B55', IC.bell],
+  payment_ok: ['#0F9D6B', IC.wallet], payment_bad: ['#E03131', IC.info], payout: ['#0F7B55', IC.wallet], enroll: ['#228BE6', IC.user]
 };
 const ago = (iso) => {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
