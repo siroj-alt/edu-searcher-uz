@@ -194,7 +194,7 @@ html[data-theme=dark] .au-card{box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px
   .tnav a:hover{background:var(--sf-top)}
   .tnav a.on,.tnav a[aria-current=page]{background:var(--sf-on)!important;color:var(--accent-d)!important;box-shadow:inset 0 1px 0 var(--sf-top)}
 }
-.tacts a.acct[href="/kirish"]{background:var(--sf-grad)!important;color:var(--on-accent)!important;border-color:rgba(255,255,255,.3)!important;box-shadow:var(--sf-grad-sh)!important;font-weight:800}
+html body .tacts a.acct[href="/kirish"]:not(.on):not(.cur){background:var(--sf-grad)!important;color:var(--on-accent)!important;border-color:rgba(255,255,255,.3)!important;box-shadow:var(--sf-grad-sh)!important;font-weight:800}
 
 /* =================================================================
    Bosh sahifa: markazdagi katta sarlavha va qidiruv kapsulasi
@@ -241,7 +241,7 @@ html[data-theme=dark] .cpage .chero{background:linear-gradient(155deg,color-mix(
 .cpage .chero .av.lg{border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 20px rgba(0,0,0,.15)}
 .cpage .chero .cline,.cpage .chero .cline a,.cpage .chero .cstar,.cpage .chero .cstar b{color:#fff!important}
 .cpage .chero .cline{opacity:.95}
-.cpage .chero .tag{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+html body .cpage .chero .tag:not(.on):not(.cur){background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
 .cpage .chero .vbadge,.cpage .chero .fbadge{background:#fff!important;color:var(--accent-d)!important}
 html[data-theme=dark] .cpage .chero .vbadge,html[data-theme=dark] .cpage .chero .fbadge{background:var(--card)!important;color:var(--accent)!important}
 .cpage .chero .cfacts>div{background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;border-radius:20px}
@@ -249,7 +249,7 @@ html[data-theme=dark] .cpage .chero .vbadge,html[data-theme=dark] .cpage .chero 
 .cpage .chero .cfacts b{color:#fff}
 .cpage .chero .actions .btn:not(.ghost){background:#fff!important;color:var(--accent-d)!important;border-color:#fff!important;box-shadow:0 10px 20px rgba(0,0,0,.14)!important}
 html[data-theme=dark] .cpage .chero .actions .btn:not(.ghost){background:var(--accent)!important;color:var(--on-accent)!important}
-.cpage .chero .actions :is(.btn.ghost,.savebtn,.cmpt,button,a.btn.ghost):not(.on){background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+html body .cpage .chero .actions :is(.btn.ghost,.savebtn,.cmpt,button,a.btn.ghost):not(.on):not(.cur){background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
 .cpage .chero .actions .savebtn.on{background:#fff!important;color:var(--bad)!important}
 .cpage .chero :is(.legal-line,.updated,.claim){color:rgba(255,255,255,.85)}
 .cpage .chero .claim a,.cpage .chero .legal-ok{color:#fff;font-weight:800}
@@ -261,3 +261,11 @@ html[data-theme=dark] .cpage .chero .actions .btn:not(.ghost){background:var(--a
 /* Filtr tugmasi */
 .fbtn{background:var(--sf-grad)!important;color:var(--on-accent)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:var(--sf-grad-sh)!important;border-radius:16px!important}
 .sortrow .fbtn{flex:none;height:42px;min-height:42px;padding:0 16px}
+.hhero .hsearch .hgo{justify-content:center}
+html .sortrow .sorts a.on{background:var(--sf-on)!important;color:var(--accent-d)!important;border-color:color-mix(in srgb,var(--accent) 35%,transparent)!important;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 14%,transparent),var(--sf-hi)!important}
+/* Markazlar uchun blok — yorug' bo'rtma karta (ilova blokidan keyin ikkinchi to'q blok bo'lmasin) */
+.shome .hcta,.hcta{background:var(--sf)!important;border:1px solid var(--sf-edge)!important;box-shadow:var(--sf-drop),var(--sf-hi)!important}
+.hcta h2{color:var(--text)!important}
+.hcta p{color:var(--muted)!important}
+.hcta .hcta-b a:not(.ghost){background:var(--sf-grad)!important;color:var(--on-accent)!important;box-shadow:var(--sf-grad-sh)!important}
+.hcta .hcta-b .ghost{color:var(--accent-d)!important;border-color:var(--line2)!important}
