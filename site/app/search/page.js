@@ -7,6 +7,7 @@ import Tile from '../../components/Tile';
 import FilterSheet from '../../components/FilterSheet';
 import NearMe from '../../components/NearMe';
 import SectionRow from '../../components/SectionRow';
+import HomeSearch from '../../components/HomeSearch';
 import Pager, { PER_PAGE, pageOf } from '../../components/Pager';
 import { loadCenters, inRegion, inDistrict, inSection, inPrice, byFeatured, nearestKm } from '../../lib/points';
 import { colorFor, initials, CAT_GLYPH } from '../../lib/cats';
@@ -88,18 +89,19 @@ export default async function Search({ searchParams, home = false }) {
   const SORTS = [['', cat ? (hasRef ? 'Eng mos' : 'Reyting') : 'Tavsiya'], ...(hasRef ? [['near', nearLabel]] : []), ['rating', 'Baho'], ['price', 'Arzonroq']];
   const where = district ? `${district.name}, ${region.short}` : region ? region.name : "Butun O'zbekiston";
 
-  const toolbar = (n) => (
+  const toolbar = (n, hero = false) => (
     <>
-      <div className="stool">
+      {hero ? null : <div className="stool">
         <form action="/search" method="get" className="sq" role="search">
           <Icon name="search" />
           <input type="search" name="q" defaultValue={q} placeholder="Markaz nomi yoki manzil" aria-label="Markaz nomi yoki manzil" maxLength={60} />
           {Object.entries(params).filter(([k, v]) => k !== 'q' && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         </form>
         <FilterSheet cats={cats} init={params} count={nFilters} />
-      </div>
+      </div>}
       <SectionRow active={section?.slug || ''} hrefFor={(s) => link({ bolim: s, cat: '', sahifa: '' })} />
       <div className="sortrow">
+        {hero ? <FilterSheet cats={cats} init={params} count={nFilters} /> : null}
         <NearMe params={params} active={hasPos} />
         <span className="vsep" aria-hidden="true" />
         <div className="sorts" role="group" aria-label="Saralash">
@@ -149,12 +151,19 @@ export default async function Search({ searchParams, home = false }) {
     for (const r of revData || []) revN[r.center_id] = (revN[r.center_id] || 0) + 1;
     const showKm = ref && (hasPos || sort === 'near' || km);
 
+    const hero = home && !nFilters && !q;
     return (
-      <div className="wrap page spage">
-        {!nFilters && !q
+      <div className={'wrap page spage' + (hero ? ' shome' : '')}>
+        {hero ? (
+          <section className="hhero">
+            <h1 className="h1s h1home"><span className="l-uz">O'zingizga mos o'quv markazini <mark>bir daqiqada</mark> toping</span><span className="l-ru" lang="ru" data-notr>Найдите подходящий учебный центр <mark>за минуту</mark></span></h1>
+            <p className="hlead"><span className="l-uz">O'zbekiston bo'ylab o'quv markazlari: kurs, daraja va manzilingizga qarab.</span><span className="l-ru" lang="ru" data-notr>Учебные центры по всему Узбекистану: по курсу, уровню и адресу.</span></p>
+            <HomeSearch cats={cats} />
+          </section>
+        ) : !nFilters && !q
           ? <h1 className="h1s h1home"><span className="l-uz">O'zingizga mos o'quv markazini <mark>bir daqiqada</mark> toping</span><span className="l-ru" lang="ru" data-notr>Найдите подходящий учебный центр <mark>за минуту</mark></span></h1>
           : <h1 className="h1s">{section ? `${section.name}: o'quv markazlari` : district ? `${district.name}dagi o'quv markazlari` : region ? `${region.name}dagi o'quv markazlari` : "O'zbekiston bo'ylab o'quv markazlari"}</h1>}
-        {toolbar(centers.length)}
+        {toolbar(centers.length, hero)}
         {catChips}
         {home && !nFilters && !q ? (
           <Link href="/daraja-testi" className="tbanner">
@@ -171,6 +180,18 @@ export default async function Search({ searchParams, home = false }) {
           <>
             <div className="tiles">{shown.map((c, i) => <CenterTile key={c.id} c={c} i={i} reviews={revN[c.id] || 0} km={showKm ? dist.get(c.id) : null} districts={distName} />)}</div>
             <Pager page={page} pages={pages} href={(n) => link({ sahifa: n > 1 ? n : '' })} />
+            {home ? (
+              <section className="happ">
+                <div>
+                  <h2>Darslar, vazifalar va to'lovlar — telefoningizda</h2>
+                  <p>Ilovadagi «Bugun» bo'limi keyingi darsni, uy vazifasini va davomatni bir ekranda ko'rsatadi. Hisob sayt bilan bir xil.</p>
+                </div>
+                <a href="https://play.google.com/store/apps/details?id=uz.edusearcher.app" target="_blank" rel="noopener noreferrer">
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3.5v17l9.5-8.5L4 3.5Zm10.6 9.5 2.6 2.4-11 6.3 8.4-8.7Zm0-2-8.4-8.7 11 6.3-2.6 2.4Zm3.7-1.2L21 11.5c.7.4.7 1.4 0 1.9l-2.7 1.5-2.9-2.6 2.9-2.5Z" /></svg>
+                  Google Play'dan yuklab olish
+                </a>
+              </section>
+            ) : null}
             {home ? (
               <section className="hcta">
                 <div>

@@ -184,3 +184,80 @@ html[data-theme=dark] .au-card{box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px
   .au-card{padding:20px;border-radius:28px}
 }
 @media(prefers-reduced-motion:reduce){.au-go,.au-seg button,.au-f{transition:none}}
+
+/* =================================================================
+   Sarlavha: kapsula menyu, "Kirish" — yashil tugma
+   ================================================================= */
+@media(min-width:761px){
+  .tnav{padding:5px;gap:2px;border-radius:20px;background:var(--sf);border:1px solid var(--sf-edge);box-shadow:0 10px 22px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi)}
+  .tnav a{border-radius:14px;padding:9px 14px;line-height:1.2}
+  .tnav a:hover{background:var(--sf-top)}
+  .tnav a.on,.tnav a[aria-current=page]{background:var(--sf-on)!important;color:var(--accent-d)!important;box-shadow:inset 0 1px 0 var(--sf-top)}
+}
+.tacts a.acct[href="/kirish"]{background:var(--sf-grad)!important;color:var(--on-accent)!important;border-color:rgba(255,255,255,.3)!important;box-shadow:var(--sf-grad-sh)!important;font-weight:800}
+
+/* =================================================================
+   Bosh sahifa: markazdagi katta sarlavha va qidiruv kapsulasi
+   ================================================================= */
+.hhero{text-align:center;padding:40px 0 18px}
+.spage .hhero .h1home{margin:0 auto;max-width:860px;font-size:clamp(30px,4.6vw,56px);line-height:1.06;letter-spacing:-.035em}
+.hlead{margin:16px auto 0;max-width:580px;font-size:18px;line-height:1.55;color:var(--muted)}
+.hhero .hsearch{max-width:780px;margin:30px auto 0;text-align:left;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sf-top) 92%,transparent),color-mix(in srgb,var(--sf-bot) 90%,transparent))!important;
+  box-shadow:0 24px 50px color-mix(in srgb,var(--accent) 14%,transparent),inset 0 2px 0 var(--sf-top)!important}
+.hhero .hsearch .hgo{display:flex;align-items:center;gap:10px}
+.shome .sortrow,.shome .secs-row,.shome .catrow{justify-content:flex-start}
+.shome .sortrow{margin-top:18px}
+@media(max-width:760px){
+  .hhero{padding:14px 0 6px}
+  .hlead{font-size:15px;margin-top:10px}
+  .hhero .hsearch{margin-top:18px}
+}
+
+/* Ilova bloki (to'q yashil) */
+.happ{position:relative;overflow:hidden;margin:56px 0 0;padding:44px;border-radius:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--foot) 82%,var(--accent)) 0%,var(--foot) 60%,color-mix(in srgb,var(--foot) 88%,#000) 100%);
+  color:#fff;box-shadow:0 30px 60px color-mix(in srgb,var(--foot) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+.happ::before{content:'';position:absolute;right:-80px;top:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--foot-accent) 35%,transparent),transparent 70%);pointer-events:none}
+.happ>div{position:relative;max-width:580px}
+.happ h2{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.025em;color:#fff}
+.happ p{margin-top:12px;font-size:16px;line-height:1.6;color:var(--foot-muted)}
+.happ a{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 24px;border-radius:20px;background:var(--foot-accent);color:var(--foot);font-weight:800;font-size:16px;white-space:nowrap;
+  box-shadow:0 14px 28px color-mix(in srgb,var(--foot-accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.happ a:hover{filter:brightness(1.05)}
+.hcta{border-radius:36px!important;margin-top:20px!important}
+@media(max-width:760px){.happ{padding:26px;border-radius:28px;margin-top:36px}.happ h2{font-size:24px}.happ a{width:100%;justify-content:center}}
+
+/* =================================================================
+   Markaz sahifasi: yashil gradientli bosh qism
+   ================================================================= */
+.cpage .chero{position:relative;overflow:hidden;color:#fff;border-radius:34px!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 60%,#3BE2A6) 0%,var(--accent) 45%,color-mix(in srgb,var(--accent) 70%,#000) 100%)!important;
+  border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 26px 50px color-mix(in srgb,var(--accent) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html[data-theme=dark] .cpage .chero{background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 45%,var(--card)) 0%,color-mix(in srgb,var(--accent) 28%,var(--card)) 55%,var(--card) 100%)!important}
+.cpage .chero::before{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+.cpage .chero>*{position:relative}
+.cpage .chero .h1s{color:#fff}
+.cpage .chero .av.lg{border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 20px rgba(0,0,0,.15)}
+.cpage .chero .cline,.cpage .chero .cline a,.cpage .chero .cstar,.cpage .chero .cstar b{color:#fff!important}
+.cpage .chero .cline{opacity:.95}
+.cpage .chero .tag{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+.cpage .chero .vbadge,.cpage .chero .fbadge{background:#fff!important;color:var(--accent-d)!important}
+html[data-theme=dark] .cpage .chero .vbadge,html[data-theme=dark] .cpage .chero .fbadge{background:var(--card)!important;color:var(--accent)!important}
+.cpage .chero .cfacts>div{background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important;border-radius:20px}
+.cpage .chero .cfacts small{color:rgba(255,255,255,.82)}
+.cpage .chero .cfacts b{color:#fff}
+.cpage .chero .actions .btn:not(.ghost){background:#fff!important;color:var(--accent-d)!important;border-color:#fff!important;box-shadow:0 10px 20px rgba(0,0,0,.14)!important}
+html[data-theme=dark] .cpage .chero .actions .btn:not(.ghost){background:var(--accent)!important;color:var(--on-accent)!important}
+.cpage .chero .actions :is(.btn.ghost,.savebtn,.cmpt,button,a.btn.ghost):not(.on){background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+.cpage .chero .actions .savebtn.on{background:#fff!important;color:var(--bad)!important}
+.cpage .chero :is(.legal-line,.updated,.claim){color:rgba(255,255,255,.85)}
+.cpage .chero .claim a,.cpage .chero .legal-ok{color:#fff;font-weight:800}
+.cpage .chero .disc{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
+.cpage .chero .disc p{color:rgba(255,255,255,.88)}
+.cpage .crumbs a{color:var(--accent-d);font-weight:700}
+.cpage .lead-card{border-radius:30px!important}
+
+/* Filtr tugmasi */
+.fbtn{background:var(--sf-grad)!important;color:var(--on-accent)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:var(--sf-grad-sh)!important;border-radius:16px!important}
+.sortrow .fbtn{flex:none;height:42px;min-height:42px;padding:0 16px}
