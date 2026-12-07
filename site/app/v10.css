@@ -206,7 +206,6 @@ html body .tacts a.acct[href="/kirish"]:not(.on):not(.cur){background:var(--sf-g
   background:linear-gradient(180deg,color-mix(in srgb,var(--sf-top) 92%,transparent),color-mix(in srgb,var(--sf-bot) 90%,transparent))!important;
   box-shadow:0 24px 50px color-mix(in srgb,var(--accent) 14%,transparent),inset 0 2px 0 var(--sf-top)!important}
 .hhero .hsearch .hgo{display:flex;align-items:center;gap:10px}
-.shome .sortrow,.shome .secs-row,.shome .catrow{justify-content:flex-start}
 .shome .sortrow{margin-top:18px}
 @media(max-width:760px){
   .hhero{padding:14px 0 6px}
@@ -269,3 +268,16 @@ html .sortrow .sorts a.on{background:var(--sf-on)!important;color:var(--accent-d
 .hcta p{color:var(--muted)!important}
 .hcta .hcta-b a:not(.ghost){background:var(--sf-grad)!important;color:var(--on-accent)!important;box-shadow:var(--sf-grad-sh)!important}
 .hcta .hcta-b .ghost{color:var(--accent-d)!important;border-color:var(--line2)!important}
+
+/* Bosh sahifa va qidiruv: sarlavhadan pastdagi hamma narsa o'rtada */
+html body .spage .h1home{text-align:center;margin-left:auto;margin-right:auto;max-width:860px}
+html body .spage .stool{max-width:960px;margin-left:auto;margin-right:auto}
+html body .spage .secs-row,html body .spage .sortrow{justify-content:safe center}
+html body .spage .activef{justify-content:center}
+html body .spage .catrow{justify-content:safe center}
+@media(min-width:761px){
+  html body .spage .catrow{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:10px;max-width:1100px;margin-left:auto;margin-right:auto}
+}
+html body .spage .sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 18px;text-align:center}
+html body .spage .sec>i{display:none}
+html body .spage .tbanner{max-width:780px;margin-left:auto;margin-right:auto}
