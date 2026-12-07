@@ -6,7 +6,8 @@ const G = <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><pa
 const A = <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.63 1.11 8.8.73 1.06 1.6 2.25 2.75 2.21 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.67-2.15.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.33-3.56zM14.18 6.13c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z" /></svg>;
 
 // Google va Apple tugmalari: faqat Supabase'da yoqilgan usullar ko'rinadi
-export default function OAuthButtons({ next = '', label = 'kirish' }) {
+// after — tugmalar login/parol formasidan keyin turadi (ajratgich tepada, "YOKI")
+export default function OAuthButtons({ next = '', label = 'kirish', after = false }) {
   const [prov, setProv] = useState(null);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -14,11 +15,12 @@ export default function OAuthButtons({ next = '', label = 'kirish' }) {
   if (!prov || (!prov.google && !prov.apple)) return null;
   const go = async (p) => { setBusy(p); setErr(''); const e = await signInWithProvider(p, next); if (e) { setErr(e); setBusy(''); } };
   return (
-    <div className="oauth">
+    <div className={'oauth' + (after ? ' after' : '')}>
+      {after ? <div className="oa-or"><span>YOKI</span></div> : null}
       {prov.google ? <button type="button" className="oa-btn google" onClick={() => go('google')} disabled={!!busy}>{G}<span>{busy === 'google' ? 'Ochilmoqda…' : `Google orqali ${label}`}</span></button> : null}
       {prov.apple ? <button type="button" className="oa-btn apple" onClick={() => go('apple')} disabled={!!busy}>{A}<span>{busy === 'apple' ? 'Ochilmoqda…' : `Apple ID orqali ${label}`}</span></button> : null}
       {err ? <div className="formmsg err" role="alert">{err}</div> : null}
-      <div className="oa-or"><span>yoki login va parol bilan</span></div>
+      {after ? null : <div className="oa-or"><span>yoki login va parol bilan</span></div>}
     </div>
   );
 }

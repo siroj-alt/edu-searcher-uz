@@ -1,0 +1,185 @@
+/* v10: "bo'rtma" (soft UI) dizayn — ilova bilan bir xil. Sirtlar yuqoridan yorug', pastga quyuqlashadi,
+   oq qirra va yumshoq soya bilan ko'tarilib turadi; asosiy tugmalar yashil gradientda, o'q belgili.
+   Ranglar mavzu tokenlaridan hisoblanadi (Yalpiz, Samarqand, Atlas, Okean, O'rik, yorug' va qorong'u). */
+
+:root{
+  --sf-top:color-mix(in srgb,var(--bg) 25%,#fff);
+  --sf-bot:color-mix(in srgb,var(--bg) 55%,var(--soft2));
+  --sf:linear-gradient(180deg,var(--sf-top),var(--sf-bot));
+  --sf-edge:rgba(255,255,255,.95);
+  --sf-drop:0 12px 26px color-mix(in srgb,var(--text) 9%,transparent);
+  --sf-drop-h:0 20px 40px color-mix(in srgb,var(--text) 14%,transparent);
+  --sf-hi:inset 0 1px 0 #fff;
+  --sf-inset:color-mix(in srgb,var(--soft2) 80%,var(--accent) 6%);
+  --sf-inset-sh:inset 0 2px 6px color-mix(in srgb,var(--text) 9%,transparent);
+  --sf-grad:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff) 0%,var(--accent) 55%,var(--accent-d) 100%);
+  --sf-grad-sh:0 14px 28px color-mix(in srgb,var(--accent) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+  --sf-on:color-mix(in srgb,var(--accent) 14%,var(--sf-top));
+  --sf-bub:color-mix(in srgb,var(--accent) 22%,#fff);
+}
+html[data-theme=dark]{
+  --sf-top:color-mix(in srgb,var(--card) 93%,#fff);
+  --sf-bot:var(--card);
+  --sf-edge:rgba(255,255,255,.07);
+  --sf-drop:0 12px 28px rgba(0,0,0,.45);
+  --sf-drop-h:0 20px 44px rgba(0,0,0,.55);
+  --sf-hi:inset 0 1px 0 rgba(255,255,255,.06);
+  --sf-inset:color-mix(in srgb,var(--bg) 78%,#000);
+  --sf-inset-sh:inset 0 2px 6px rgba(0,0,0,.45);
+  --sf-grad:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000) 100%);
+  --sf-grad-sh:0 14px 28px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
+  --sf-on:color-mix(in srgb,var(--accent) 16%,var(--card));
+  --sf-bub:color-mix(in srgb,var(--accent) 18%,var(--bg));
+}
+
+/* ===== Fon: yumshoq gradient va burchaklardagi bo'rtma doiralar ===== */
+body{background:linear-gradient(170deg,color-mix(in srgb,var(--bg) 60%,#fff) 0%,var(--bg) 45%,color-mix(in srgb,var(--bg) 70%,var(--soft2)) 100%) fixed}
+html[data-theme=dark] body{background:var(--bg)}
+body::before{
+  inset:auto!important;left:-170px!important;top:-170px!important;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle at 70% 70%,var(--sf-top) 0%,var(--sf-bot) 70%)!important;
+  box-shadow:14px 16px 0 -3px var(--sf-bub),24px 28px 40px color-mix(in srgb,var(--accent) 14%,transparent);
+  animation:none!important;opacity:.9
+}
+body::after{
+  content:'';position:fixed;z-index:-1;pointer-events:none;right:-220px;bottom:-240px;width:540px;height:540px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--sf-top) 0%,var(--sf-bot) 70%);
+  box-shadow:-14px -14px 0 -3px var(--sf-bub),-20px -20px 44px color-mix(in srgb,var(--accent) 12%,transparent);opacity:.85
+}
+html[data-theme=dark] body::before,html[data-theme=dark] body::after{opacity:.55}
+@media(max-width:760px){body::before{width:240px;height:240px;left:-110px!important;top:-110px!important}body::after{width:300px;height:300px;right:-150px;bottom:-150px}}
+
+/* ===== Kontent sirtlari ===== */
+.card,.ccard,.rcard,.cat,.hcat,.rgn,.step,.hstep,.faq details,.cmptable,.skcard,.qacts,.empty,.lead-card,.paycard,.branch,.cfacts>div,.hsearch,.hfilter,.hteaser,.ilova-hero,.subform,.tile,.ovcard,.cx-kpi,.inbox-row{
+  background:var(--sf)!important;border:1px solid var(--sf-edge)!important;box-shadow:var(--sf-drop),var(--sf-hi)!important
+}
+.card,.ccard,.rcard{border-radius:26px}
+.tile{border-radius:24px}
+@media(hover:hover){.tile:hover,.ccard:hover{box-shadow:var(--sf-drop-h),var(--sf-hi)!important}}
+.hsearch{border-radius:26px;padding:8px}
+.hsearch .hq,.hsearch .hreg{background:color-mix(in srgb,var(--sf-bot) 60%,transparent);border-radius:20px;box-shadow:var(--sf-inset-sh)}
+.hsearch .hdiv{opacity:0;width:8px}
+
+/* ===== Boshqaruv elementlari: bo'rtma tugmalar va chiplar ===== */
+:is(.chips a,.sorts a,.tag,.pager a,.pager span:not(.gap),.thm,.lang,.acct,.savebtn,.cmpt,.qa,.btn.ghost,.racts .g,.fs-chips button,.sq,.scta-ic,.cmprm,.cmpx,.fs-x):not(.on):not(.cur){
+  background:var(--sf)!important;border-color:var(--sf-edge)!important;box-shadow:0 8px 18px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi)!important
+}
+html[data-theme=dark] :is(.chips a,.sorts a,.tag,.pager a,.pager span:not(.gap),.thm,.lang,.acct,.savebtn,.cmpt,.qa,.btn.ghost,.racts .g,.fs-chips button,.sq,.scta-ic,.cmprm,.cmpx,.fs-x):not(.on):not(.cur){
+  background:var(--sf)!important;box-shadow:0 8px 18px rgba(0,0,0,.4),var(--sf-hi)!important
+}
+:is(.chips a,.sorts a,.qa,.btn.ghost,.racts .g,.cmpt,.savebtn,.thm):not(.on):not(.cur):hover{background:var(--sf-top)!important}
+.chips a,.sorts a,.tag{border-radius:14px}
+.thm,.acct{border-radius:15px}
+:is(.chips a,.sorts a,.fs-chips button,.lang button,.pager span,.cmpt).on,.pager span.cur{
+  background:var(--sf-grad)!important;border-color:rgba(255,255,255,.3)!important;color:var(--on-accent)!important;box-shadow:var(--sf-grad-sh)!important
+}
+
+/* Asosiy tugmalar: yashil gradient */
+.btn:not(.ghost):not(.danger),.go,.cta,.hsearch .hgo,.qform .btn,.racts .p{
+  background:var(--sf-grad)!important;border:1px solid rgba(255,255,255,.3)!important;color:var(--on-accent)!important;box-shadow:var(--sf-grad-sh)!important;border-radius:18px
+}
+.btn:not(.ghost):not(.danger):hover,.go:hover,.cta:hover,.hsearch .hgo:hover,.racts .p:hover{filter:brightness(1.05)}
+.btn:active,.go:active,.cta:active,.hgo:active{transform:scale(.97)}
+.btn.ghost{border-radius:18px}
+
+/* ===== Kiritish maydonlari ===== */
+input:where(:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color])),select,textarea{
+  background:var(--sf);border:1px solid var(--sf-edge);border-radius:16px;box-shadow:0 8px 18px color-mix(in srgb,var(--text) 7%,transparent),var(--sf-hi);min-height:50px
+}
+textarea{min-height:96px}
+input:where(:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):focus,select:focus,textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),var(--sf-hi)
+}
+.hsearch input,.hsearch select,.au-f input{min-height:0;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+
+/* ===== Tablar: ichiga botgan ariq va bo'rtma tanlov ===== */
+.tabs:not(.chips){display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:20px;background:var(--sf-inset);box-shadow:var(--sf-inset-sh)}
+.tabs:not(.chips) .tab{background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:14px;color:var(--muted);font-weight:700}
+.tabs:not(.chips) .tab.on{background:var(--sf)!important;color:var(--text)!important;border-color:var(--sf-edge)!important;box-shadow:0 6px 14px color-mix(in srgb,var(--text) 10%,transparent),var(--sf-hi)!important;font-weight:800}
+.tabs:not(.chips) .tab.on .tcnt{background:var(--accent);color:var(--on-accent)}
+
+/* Hisob turi tanlovi */
+.acct-pick button{background:var(--sf);border:1px solid var(--sf-edge);border-radius:20px;box-shadow:0 8px 18px color-mix(in srgb,var(--text) 7%,transparent),var(--sf-hi);padding:14px}
+.acct-pick button i{border-radius:13px}
+.acct-pick button.on{border:2px solid var(--accent);background:var(--sf-on)}
+.acct-pick button.on i{background:var(--sf-grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* ===== Telefon menyusi (pastki panel) ===== */
+@media(max-width:760px){
+  .bnav{background:var(--sf)!important;border:1px solid var(--sf-edge)!important;box-shadow:0 18px 40px color-mix(in srgb,var(--text) 16%,transparent),var(--sf-hi)!important;border-radius:28px!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .bnav a{border-radius:20px!important}
+  .bnav a.on{background:var(--sf-on)!important;color:var(--accent-d)!important;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 12%,transparent),var(--sf-hi)}
+}
+
+/* =================================================================
+   Kirish / ro'yxatdan o'tish sahifasi
+   ================================================================= */
+.au-page{padding-top:28px;padding-bottom:48px}
+.au{display:flex;flex-wrap:wrap;align-items:center;gap:56px;max-width:1180px;margin:0 auto}
+.au-brand{flex:1 1 420px;min-width:0}
+.au-logo{width:150px;height:150px;border-radius:44px;display:grid;place-items:center;border:1px solid var(--sf-edge);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--sf-top) 85%,transparent),color-mix(in srgb,var(--sf-bot) 70%,transparent));
+  box-shadow:0 22px 44px color-mix(in srgb,var(--accent) 16%,transparent),inset 0 2px 0 var(--sf-top),inset 0 -6px 16px color-mix(in srgb,var(--accent) 6%,transparent)}
+.au-brand h1{margin:30px 0 0;font-size:50px;line-height:1.06;font-weight:800;letter-spacing:-.03em;max-width:560px}
+.au-brand>p{margin:16px 0 0;font-size:17px;line-height:1.6;color:var(--muted);max-width:480px}
+.au-feats{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.au-feats span{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:700;
+  background:var(--sf);border:1px solid var(--sf-edge);box-shadow:0 10px 22px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi)}
+.au-feats svg{color:var(--accent)}
+.au-brand .au-moto{margin-top:36px;font-size:11.5px;font-weight:700;letter-spacing:.28em;color:var(--muted)}
+
+.au-card{flex:1 1 400px;max-width:470px;min-width:0;margin:0 auto;box-sizing:border-box;padding:30px;border-radius:32px;border:1px solid var(--sf-edge);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--sf-top) 88%,transparent),color-mix(in srgb,var(--sf-bot) 80%,transparent));
+  box-shadow:0 30px 60px color-mix(in srgb,var(--accent) 13%,transparent),0 4px 12px color-mix(in srgb,var(--text) 5%,transparent),inset 0 2px 0 var(--sf-top)}
+html[data-theme=dark] .au-card{box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.au-card h2{margin:22px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.au-sub{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.au-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:18px;background:var(--sf-inset);box-shadow:var(--sf-inset-sh)}
+.au-seg button{height:46px;border-radius:13px;border:1px solid transparent;background:transparent;font:inherit;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.au-seg button.on{background:var(--sf);border-color:var(--sf-edge);color:var(--text);font-weight:800;box-shadow:0 6px 14px color-mix(in srgb,var(--text) 10%,transparent),var(--sf-hi)}
+.au-form{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.au-who{display:flex;flex-direction:column;gap:8px}
+.au-who b{font-size:13.5px;color:var(--muted)}
+.au-f{display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:0 16px;border-radius:18px;cursor:text;
+  background:var(--sf);border:1px solid var(--sf-edge);box-shadow:0 10px 22px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi);transition:box-shadow .2s,border-color .2s}
+.au-f.has-r{padding-right:6px}
+.au-f:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),var(--sf-hi)}
+.au-fi{display:grid;place-items:center;color:var(--muted);flex:none}
+.au-f:focus-within .au-fi{color:var(--accent)}
+.au-f input{flex:1;min-width:0;width:100%;padding:0;font:inherit;font-size:15.5px;color:var(--text);outline:0}
+.au-eye{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:12px}
+.au-eye[aria-pressed=true]{color:var(--accent)}
+.au-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.au-row a{color:var(--muted);font-weight:600}
+.au-link{border:0;background:none;padding:10px 0;font:inherit;font-size:14px;font-weight:800;color:var(--accent-d);cursor:pointer}
+.au-terms{margin:2px 0;font-size:13px;line-height:1.55;color:var(--muted)}
+.au-terms a{color:var(--accent-d);font-weight:700}
+.au-go{position:relative;display:flex;align-items:center;justify-content:center;min-height:58px;padding:0 60px;border-radius:20px;border:1px solid rgba(255,255,255,.3);
+  background:var(--sf-grad);box-shadow:var(--sf-grad-sh);color:var(--on-accent);font:inherit;font-size:17px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .2s,filter .2s}
+.au-go:hover{filter:brightness(1.05)}
+.au-go:active{transform:scale(.98)}
+.au-go:disabled{opacity:.7;cursor:progress}
+.au-go i{position:absolute;right:8px;top:8px;bottom:8px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.au-ghost{min-height:50px;border-radius:18px;border:1px solid var(--sf-edge);background:var(--sf);box-shadow:0 8px 18px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi);font:inherit;font-weight:700;color:var(--text);cursor:pointer}
+.au-done{display:flex;flex-direction:column;gap:14px}
+.au-done h2{margin:0}
+.au-card .oauth.after{margin-top:18px}
+.au-card .oa-or{font-size:11.5px;font-weight:700;letter-spacing:.24em;margin:0 0 4px}
+.au-card .oa-btn{height:54px;border-radius:18px}
+.au-card .oa-btn.google{background:var(--sf);color:var(--text);border:1px solid var(--sf-edge);box-shadow:0 10px 22px color-mix(in srgb,var(--text) 8%,transparent),var(--sf-hi)}
+.au-skip{display:block;margin-top:16px;text-align:center;font-size:14px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.au-skip:hover{color:var(--accent-d)}
+.au-card .formmsg{border-radius:14px}
+
+@media(max-width:760px){
+  .au{gap:22px}
+  .au-brand{flex-basis:100%;text-align:center}
+  .au-logo{width:112px;height:112px;border-radius:34px;margin:0 auto}
+  .au-logo svg{width:70px;height:70px}
+  .au-brand h1{margin-top:18px;font-size:30px;margin-inline:auto}
+  .au-brand>p{font-size:15px;margin-inline:auto}
+  .au-feats,.au-brand .au-moto{display:none}
+  .au-card{padding:20px;border-radius:28px}
+}
+@media(prefers-reduced-motion:reduce){.au-go,.au-seg button,.au-f{transition:none}}

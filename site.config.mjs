@@ -89,6 +89,11 @@ export default {
 
     // Har sahifa pastida: loyiha egasi va ishlab chiquvchi logotipi
     { file: 'app/layout.js', find: `import SiteMeta from '../components/SiteMeta';`, replace: `import SiteMeta from '../components/SiteMeta';\nimport ProjectCredit from '../components/ProjectCredit';` },
-    { file: 'app/layout.js', find: `</footer>`, replace: `<ProjectCredit />\n        </footer>` }
+    { file: 'app/layout.js', find: `</footer>`, replace: `<ProjectCredit />\n        </footer>` },
+
+    // v13: "bo'rtma" (soft UI) dizayn — ilova bilan bir xil; birinchi tashrifda kirish / ro'yxatdan o'tish sahifasi
+    { file: 'app/layout.js', find: `import './v9.css';`, replace: `import './v9.css';\nimport './v10.css';` },
+    { file: 'app/layout.js', find: `import SourceCapture from '../components/SourceCapture';`, replace: `import SourceCapture from '../components/SourceCapture';\nimport FirstVisit from '../components/FirstVisit';` },
+    { file: 'app/layout.js', find: `<SourceCapture />`, replace: `<SourceCapture />\n        <FirstVisit />` }
   ]
 };
