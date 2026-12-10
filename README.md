@@ -1,4 +1,10 @@
-# EduSearcher (edusearcher.uz) — v3 yangilanishi
+# EduSearcher (edusearcher.uz)
+
+> **Oxirgi versiya:** 7-dekabr 2026 dagi production deploy (`dpl_4nrc3uTPHsckkrr43bus2bsPE6FF`, commit `c427834`).
+> `main` va `v3-kabinetlar` branchlari bir xil kodni saqlaydi. Vercel build `v3-kabinetlar` branchidan oladi.
+> Vercel'dagi asos loyiha haqida: [`vercel-asos/README.md`](vercel-asos/README.md).
+
+## v3 yangilanishi
 
 Bu branchda saytning **v3 versiyasida qo'shilgan va o'zgartirilgan fayllari** turadi:
 
