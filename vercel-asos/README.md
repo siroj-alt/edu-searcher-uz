@@ -8,8 +8,7 @@ Bu papkada asos loyihaning **to'liq olinishi mumkin bo'lgan fayllari** turadi (o
 deploy: `dpl_4nrc3uTPHsckkrr43bus2bsPE6FF`, 7-dekabr 2026). Har bir fayl Vercel'dagi nusxa bilan
 SHA-1 bo'yicha tekshirilgan.
 
-Hozircha faqat Vercel'da qolgan fayllar: `app/__admin__/statistika/page.js`, `app/__admin__/statistika/stats.css`, `app/favicon.ico`, `app/globals.css`, `app/motion.css`, `app/v2.css`.
-Ularni Vercel panelidan (Deployment → Source) yuklab olib, shu papkaga qo'shish kerak.
+Barcha 64 ta asos fayl shu papkada (35 tasi Vercel'dan qo'lda ko'chirilib SHA-1 bilan tekshirilgan).
 
 Admin sahifalari ochiq repoda `app/__admin__/` nomi bilan turadi; haqiqiy yashirin manzil `ADMIN_DIR`
 o'zgaruvchisi orqali beriladi (`overlay.mjs`ga qarang).
@@ -22,27 +21,27 @@ o'zgaruvchisi orqali beriladi (`overlay.mjs`ga qarang).
 | `app/__admin__/layout.js` | `123c90697f1f` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `app/__admin__/page.js` | `acd2fdaa2438` | ✅ papkada |
 | `app/__admin__/sharhlar/page.js` | `0fd6681cbb12` | ✅ shu papkada |
-| `app/__admin__/statistika/page.js` | `e358bef3d89b` | ❌ faqat Vercel'da |
-| `app/__admin__/statistika/stats.css` | `131a71bb687c` | ❌ faqat Vercel'da |
+| `app/__admin__/statistika/page.js` | `e358bef3d89b` | ✅ papkada |
+| `app/__admin__/statistika/stats.css` | `131a71bb687c` | ✅ papkada |
 | `app/__admin__/tavsiya/page.js` | `13e1ff6e6597` | ✅ shu papkada |
 | `app/centers/[id]/page.js` | `c6342ba95d4d` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `app/extra.css` | `bb0286c304a6` | ✅ papkada |
-| `app/favicon.ico` | `ade844e0ee7f` | ❌ faqat Vercel'da |
-| `app/globals.css` | `323533378a49` | ❌ faqat Vercel'da |
+| `app/favicon.ico` | `ade844e0ee7f` | ✅ papkada |
+| `app/globals.css` | `323533378a49` | ✅ papkada |
 | `app/icon.svg` | `f180299f0109` | ✅ papkada |
 | `app/layout.js` | `680072e78005` | ✅ papkada |
 | `app/manifest.js` | `cae5e32d8d6e` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `app/markazlar/[viloyat]/[yonalish]/page.js` | `efb3fe245372` | ✅ papkada |
 | `app/markazlar/[viloyat]/page.js` | `eb010ee354d7` | ✅ papkada |
 | `app/markazlar/page.js` | `e649c9b0a6d4` | ✅ papkada |
-| `app/motion.css` | `72e2c8075477` | ❌ faqat Vercel'da |
+| `app/motion.css` | `72e2c8075477` | ✅ papkada |
 | `app/opengraph-image.js` | `9f7415deb4b3` | ✅ papkada |
 | `app/page.js` | `edda8ae4e216` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `app/robots.js` | `8aef101bee8f` | ✅ papkada |
 | `app/saqlangan/page.js` | `322a01a1261f` | ✅ papkada |
 | `app/search/page.js` | `3bb8662b8c44` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `app/sitemap.js` | `dc6c3dbecfff` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
-| `app/v2.css` | `1415837f6ae8` | ❌ faqat Vercel'da |
+| `app/v2.css` | `1415837f6ae8` | ✅ papkada |
 | `app/xarita/page.js` | `45535c9eeb5d` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
 | `components/AdminGate.js` | `820c62fdbf2a` | ✅ papkada (haqiqiy admin manzili `__ADMIN_SLUG__` bilan almashtirilgan) |
 | `components/AdminNav.js` | `34c2692c38da` | ↪️ `site/` dagi yangi fayl bilan almashtiriladi |
