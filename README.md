@@ -1,26 +1,46 @@
 # EduSearcher (edusearcher.uz)
 
-> **Oxirgi versiya:** 7-dekabr 2026 dagi production deploy (`dpl_4nrc3uTPHsckkrr43bus2bsPE6FF`, commit `c427834`).
-> `main` va `v3-kabinetlar` branchlari bir xil kodni saqlaydi. Vercel build `v3-kabinetlar` branchidan oladi.
-> Vercel'dagi asos loyiha haqida: [`vercel-asos/README.md`](vercel-asos/README.md).
+O'zbekistondagi o'quv markazlarini qidirish, solishtirish va ularga ariza yuborish sayti.
+Next.js 14 (App Router) + Supabase. Bu repo — saytning **to'liq, mustaqil yig'iladigan** kodi.
 
-## v3 yangilanishi
+## Ishga tushirish
 
-Bu branchda saytning **v3 versiyasida qo'shilgan va o'zgartirilgan fayllari** turadi:
+```bash
+npm install
+npm run dev      # mahalliy
+npm run build    # production build
+npm start
+```
 
-- `site/` — yangi va almashtirilgan fayllar (Next.js loyihasidagi o'z joylari bilan).
-  Admin panel sahifalari `site/app/__admin__/` ichida turadi; build paytida ular saytning yopiq admin manziliga ko'chiriladi.
-- `site.config.mjs` — mavjud fayllarga kiritiladigan kichik tuzatishlar va o'chiriladigan fayllar ro'yxati.
+## Muhit o'zgaruvchilari
 
-Vercel'dagi build shu branchni yuklab oladi, fayllarni loyihaga qo'shadi va keyin `next build` ishlaydi.
-Shuning uchun **bu branchni o'chirmang**: saytni qayta build qilishda kerak bo'ladi.
+| Nomi | Majburiy | Izoh |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | ha | Supabase loyiha manzili |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ha | Supabase anon (ochiq) kalit |
+| `ADMIN_SLUG` | admin uchun | Admin panelning yashirin manzili: `/boshqaruv-<ADMIN_SLUG>` (harf/raqam, 6-40 belgi) |
+| `NEXT_PUBLIC_YANDEX_MAPS_KEY` | yo'q | Yandex xarita kaliti |
+| `YANDEX_VERIFICATION`, `GOOGLE_SITE_VERIFICATION` | yo'q | Qidiruv tizimlari tasdiqlash kodlari |
 
-## v3 da nima qo'shildi
+## Admin panel manzili
 
-- Foydalanuvchi kabineti (`/kirish`, `/kabinet`): login + parol, saqlangan markazlar, arizalar, o'qiyotgan kurslar, oylik to'lovlar.
-- O'quv markazi kabineti (`/markaz-kabineti`): statistika, arizalar, o'quvchilar, to'lovlar, markaz ma'lumotlari.
-- O'qishga ariza berish («sinov darsi» o'rniga): ariza markaz paneliga va bosh admin paneliga tushadi.
-- Bosh admin: markazlarga kabinet ochish, aloqa ma'lumotlarini bittada yoki alohida yashirish/ko'rsatish, foydalanuvchilar.
-- 19 ta yangi yo'nalish (kimyo, biologiya, tarix, huquq, kiberxavfsizlik, sun'iy intellekt va boshqalar).
+Admin sahifalari `app/__admin__/` papkasida turadi (Next.js uchun yopiq papka, shuning uchun
+`ADMIN_SLUG` berilmasa admin panel umuman ochilmaydi). `npm run build` paytida
+`scripts/admin-slug.mjs` papkani `app/boshqaruv-<ADMIN_SLUG>` deb nomlaydi va fayllardagi
+`__ADMIN_SLUG__` belgisini shu qiymatga almashtiradi. Repo ochiq bo'lgani uchun haqiqiy manzil
+bu yerda saqlanmaydi, Vercel'da `ADMIN_SLUG` sifatida kiritiladi.
 
-Ma'lumotlar bazasi o'zgarishlari Supabase loyihasidagi `v3_*` migratsiyalarida saqlangan.
+## Tuzilma
+
+- `app/` — sahifalar va API (`app/api/`), uslublar (`globals.css`, `v2.css` … `v10.css`)
+- `components/` — React komponentlar (`components/admin/`, `components/center/`)
+- `lib/` — yordamchi kodlar (Supabase, tillar, viloyatlar va h.k.)
+- `public/` — ikonlar, service worker (`sw.js`)
+- `sql/` — Supabase migratsiyalari
+- `middleware.js` — yopiq sahifalarni himoyalash
+
+## Eslatma
+
+`v3-kabinetlar` branch'i Vercel'dagi eski yig'ish tizimi (`overlay.mjs`) uchun saqlab qo'yilgan:
+u shu branch'dagi `site/` papkasini Vercel'dagi asos loyiha ustiga ko'chiradi. Uni o'chirmang.
+Bu `main` dagi kod esa o'sha yig'ish natijasining o'zi (asos + `site/` + tuzatishlar).

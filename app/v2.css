@@ -1,0 +1,150 @@
+/* v2: logotip, saqlanganlar, ariza va sharhlar, SEO sahifalari, admin bo'limlari */
+
+/* Sarlavhadagi logotip */
+.logo .lmark{display:block;flex:none;border-radius:10px;box-shadow:0 6px 16px rgba(18,184,134,.28)}
+.tnav a.sv{display:inline-flex;align-items:center;gap:6px}
+.tnav a .cnt,.bnav .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;line-height:1}
+.bnav a{position:relative}
+.bnav .cnt{position:absolute;top:-4px;left:calc(50% + 6px)}
+@media(max-width:760px){.bnav{grid-template-columns:repeat(4,1fr)}}
+
+/* Pastki qism */
+.foot2{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 26px;background:linear-gradient(180deg,#fff,var(--soft))}
+.foot2 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
+.foot2 .flogo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.foot2 .flogo .lmark{flex:none}
+.foot2 .flogo b{color:var(--accent)}
+.foot2 p{color:var(--muted);font-size:14px;line-height:1.6;margin-top:10px}
+.foot2 h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+.foot2 ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.foot2 li a{color:var(--text);font-size:14.5px;font-weight:500}
+.foot2 li a:hover{color:var(--accent-d)}
+.foot2 .fcopy{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.foot2 .fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.foot2{padding-bottom:96px}.foot2 .fgrid{grid-template-columns:1fr 1fr;gap:20px}.foot2 .fabout{grid-column:1/-1}}
+
+/* Non yo'li */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.crumbs a{color:var(--muted);font-weight:600}
+.crumbs a:hover{color:var(--accent-d)}
+.crumbs span[aria-hidden]{opacity:.5}
+
+/* Nishonlar */
+.vbadge,.fbadge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:12.5px;font-weight:700;padding:3px 10px;line-height:1.4}
+.vbadge{background:#e7f8f1;color:var(--accent-d)}
+.fbadge{background:#fff4e0;color:#b25e00}
+.vbadge svg,.fbadge svg{width:14px;height:14px}
+.h1row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead .hmain{flex:1;min-width:0}
+.updated{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* Saqlash tugmasi */
+.savebtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.savebtn svg{width:19px;height:19px;transition:.2s}
+.savebtn:hover{border-color:#ff8787}
+.savebtn.on{background:#fff0f0;border-color:#ffc9c9;color:#e03131}
+.savebtn.on svg{fill:#e03131;stroke:#e03131}
+.savebtn.ic{padding:0;width:38px;height:38px;border-radius:12px;flex:none}
+.savebtn.ic svg{width:18px;height:18px}
+.actions .savebtn{flex:0 0 auto}
+.tilew{position:relative}
+.tilew .savebtn.ic{position:absolute;right:14px;bottom:12px;z-index:2}
+.racts .savebtn.ic{width:100%;height:auto;padding:10px;border-radius:12px}
+
+/* Kartochkadagi nishonlar */
+.ccard .tb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rcard.feat{border-color:#ffd8a8;box-shadow:0 10px 26px rgba(245,159,0,.12)}
+.featb{display:inline-flex;align-items:center;background:#f59f00;color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin:0 6px 10px 0}
+
+/* Sinov darsi formasi */
+.lead-card{border:1px solid #c3f0dd;background:linear-gradient(135deg,#f3fcf8,#fff 60%)}
+.lead-card .h2{display:flex;align-items:center;gap:8px}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid2 .full{grid-column:1/-1}
+.lf label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.lf textarea{min-height:76px;resize:vertical}
+.lf .btn{width:100%;margin-top:4px}
+.lf .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.formmsg{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin-top:10px}
+.formmsg.ok{background:#e7f8f1;color:var(--accent-d)}
+.formmsg.err{background:#fff0f0;color:#c92a2a}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
+@media(max-width:760px){.fgrid2{grid-template-columns:1fr}}
+
+/* Sharhlar */
+.revsum{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.revsum .big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stars{display:inline-flex;gap:2px;color:#f59f00}
+.stars svg{width:16px;height:16px}
+.stars .off{color:#dee2e6}
+.rev{padding:14px 0;border-top:1px solid var(--line)}
+.rev:first-child{border-top:0}
+.rev .rh2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rev .rh2 small{color:var(--muted);font-size:12.5px}
+.rev p{color:var(--text);line-height:1.6;white-space:pre-line}
+.starpick{display:flex;gap:4px}
+.starpick button{border:0;background:none;padding:2px;cursor:pointer;color:#dee2e6;transition:.15s}
+.starpick button.on{color:#f59f00}
+.starpick button svg{width:30px;height:30px}
+.layout2.rev2{grid-template-columns:1fr 1fr}
+@media(max-width:1000px){.layout2.rev2{grid-template-columns:1fr}}
+
+/* Narx filtri va saralash */
+.chips .sep{width:1px;background:var(--line);margin:0 4px;align-self:stretch}
+
+/* Saqlanganlar va taqqoslash */
+.cmpwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+table.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+table.cmp th,table.cmp td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--soft);font-size:15px}
+table.cmp tbody th{color:var(--muted);font-weight:700;white-space:nowrap;width:150px;background:#fcfdfc}
+table.cmp td .bd{display:inline-block;margin:0 4px 4px 0}
+table.cmp .hd{display:grid;gap:8px}
+table.cmp .hd a.nm{font-weight:800;color:var(--text)}
+table.cmp .hd .row{display:flex;gap:6px}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-state svg{width:48px;height:48px;color:#ffc9c9}
+.empty-state h2{margin:10px 0 6px}
+
+/* SEO sahifalari */
+.lp-intro{max-width:780px;color:var(--muted);line-height:1.7;margin:8px 0 18px}
+.lp-map{height:380px;border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px}
+.catlinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.catlinks a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;transition:.2s}
+.catlinks a:hover,.catlinks a.on{border-color:var(--accent);color:var(--accent-d)}
+.catlinks a i{width:9px;height:9px;border-radius:50%}
+.catlinks a small{color:var(--muted);font-weight:600}
+.faq{display:grid;gap:10px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq details p{color:var(--muted);line-height:1.65;margin-top:8px}
+.rgn2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+@media(max-width:760px){.lp-map{height:280px}}
+
+/* Admin bo'limlari */
+.anav .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:#e03131;color:#fff;font-size:11px;font-weight:800}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th,.atable td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.atable th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.atable tr.new td{background:#f3fcf8}
+.atable .acts{display:flex;gap:6px;flex-wrap:wrap}
+.pillst{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--soft2);color:var(--accent-d)}
+.pillst.new,.pillst.pending{background:#fff4e0;color:#b25e00}
+.pillst.spam,.pillst.rejected{background:#f1f3f5;color:#868e96}
+.tgl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px}
+.tgl input{width:auto}
+.ascroll{overflow-x:auto}
+.asearch{max-width:360px;margin-bottom:12px}
+.tilew{display:flex;flex-direction:column}
+.tilew>.ccard{flex:1}
+@media(max-width:1000px) and (min-width:761px){.tnav a{padding:8px 9px;font-size:14px}.tnav{margin-left:4px}}
+.qform{display:flex;gap:8px;max-width:560px;margin:12px 0 4px}
+.qform input{flex:1}
+.qform .btn{flex:none;padding:12px 18px}
+.lf input,.lf select,.lf textarea{font-weight:500;color:var(--text);margin-top:2px}
+@media(max-width:760px){.actions .btn.ghost,.actions .savebtn{flex:1 1 40%}}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:22px 0 6px}
+.pager a,.pager span{min-width:40px;height:40px;padding:0 12px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.pager a:hover{border-color:var(--accent);color:var(--accent-d)}
+.pager .cur{background:var(--accent);border-color:var(--accent);color:#fff}
+.pager .gap{border:0;background:none;min-width:20px;padding:0}
