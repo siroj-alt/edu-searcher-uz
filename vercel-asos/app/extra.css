@@ -1,0 +1,22 @@
+/* Butun O'zbekiston bo'yicha qidiruv uchun qo'shimcha uslublar */
+.mhero{height:700px}
+.field.full{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line)}
+.search .locbtn:disabled{opacity:.7;cursor:wait}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips.scroll a{flex:none}
+.chips .lbl{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--muted);margin-right:2px}
+.rgns{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.rgn{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:var(--r);background:#fff;border:1px solid var(--line);transition:.25s;animation:rise .6s both;animation-delay:calc(var(--i,0)*40ms)}
+.rgn:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-3px)}
+.rgn b{font-size:15.5px;line-height:1.25}
+.rgn small{color:var(--muted);font-size:13px}
+.rgn .n{font-size:24px;font-weight:800;color:var(--accent-d);letter-spacing:-.02em}
+.rgn.empty .n{color:#adb5bd}
+.xbar.r2{top:66px}
+.xbar select{flex:none;width:auto;padding:9px 15px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 20px rgba(15,42,31,.14);border:2px solid var(--accent)}
+.rwhere{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:1000px){.rgns{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.mhero{height:auto}.rgns{grid-template-columns:1fr 1fr;gap:10px}.rgn{padding:12px}.xbar.r2{top:62px}}
+.pop a{margin-right:14px}
+.pop a:last-child{margin-right:0}
+.leaf[data-engine=yandex]{background:#f3f1ed}
