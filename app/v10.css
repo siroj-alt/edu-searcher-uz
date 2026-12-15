@@ -281,3 +281,7 @@ html body .spage .catrow{justify-content:safe center}
 html body .spage .sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 18px;text-align:center}
 html body .spage .sec>i{display:none}
 html body .spage .tbanner{max-width:780px;margin-left:auto;margin-right:auto}
+
+/* Kirish nazorati: kamera kartasi .card fonini (yorug' shisha) oladi — matn ko'rinmay qolmasin */
+.cx-cam,.cx-cam-ph p{color:var(--text)!important}
+.cx-cam-ph{max-width:420px}

@@ -4,12 +4,12 @@ import { supabase } from '../../lib/supabase';
 import { rpcMsg, fmtSum } from '../../lib/auth';
 import { cardNoFmt, todayIso } from './util';
 
-// Kirish nazorati: kamera orqali QR (brauzer qo'llasa) yoki 6 xonali kod, bugungi kirishlar jurnali
+// Kirish nazorati: kamera orqali QR (BarcodeDetector yoki jsQR — iPhone Safari'da ham ishlaydi) yoki 6 xonali kod, bugungi kirishlar jurnali
 export default function Scanner({ centerId }) {
   const [res, setRes] = useState(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [cam, setCam] = useState('off'); // off | on | unsupported | denied
+  const [cam, setCam] = useState('off'); // off | on | unsupported | denied | nocam
   const [log, setLog] = useState(null);
   const [date, setDate] = useState(todayIso());
   const video = useRef(null);
@@ -32,24 +32,68 @@ export default function Scanner({ centerId }) {
     loadLog();
   }, [centerId, loadLog]);
 
-  const stop = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCam('off'); };
+  const loop = useRef(0);
+  const fileIn = useRef(null);
+  const stop = () => { loop.current++; stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCam('off'); };
   useEffect(() => () => stop(), []);
+
+  // QR dekoder: brauzerda BarcodeDetector bo'lsa shuni, bo'lmasa (iPhone Safari) jsQR ni ishlatadi
+  const getDecoder = useCallback(async () => {
+    if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+      try { const det = new window.BarcodeDetector({ formats: ['qr_code'] }); return async (src) => { const r = await det.detect(src); return r[0]?.rawValue || null; }; } catch {}
+    }
+    const mod = await import('jsqr');
+    const jsQR = mod.default || mod;
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    return async (src) => {
+      const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height;
+      if (!w0 || !h0) return null;
+      const k = Math.min(1, 720 / Math.max(w0, h0));
+      cv.width = Math.round(w0 * k); cv.height = Math.round(h0 * k);
+      ctx.drawImage(src, 0, 0, cv.width, cv.height);
+      const img = ctx.getImageData(0, 0, cv.width, cv.height);
+      const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+      return r?.data || null;
+    };
+  }, []);
+
   async function start() {
-    if (typeof window === 'undefined' || !('BarcodeDetector' in window)) { setCam('unsupported'); return; }
+    if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) { setCam('unsupported'); return; }
+    let s;
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      stream.current = s; setCam('on');
-      const det = new window.BarcodeDetector({ formats: ['qr_code'] });
-      requestAnimationFrame(async function tick() {
-        if (!stream.current) return;
-        if (video.current && video.current.readyState >= 2 && !lock.current) {
-          try { const r = await det.detect(video.current); if (r[0]?.rawValue) await scan(r[0].rawValue, false); } catch {}
-        }
-        setTimeout(() => requestAnimationFrame(tick), 250);
-      });
-    } catch { setCam('denied'); }
+      s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    } catch (e) { setCam(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'denied' : 'nocam'); return; }
+    let decode;
+    try { decode = await getDecoder(); } catch { s.getTracks().forEach((t) => t.stop()); setCam('unsupported'); return; }
+    stream.current = s; setCam('on');
+    const id = ++loop.current;
+    const tick = async () => {
+      if (loop.current !== id || !stream.current) return;
+      const v = video.current;
+      if (v && v.readyState >= 2 && !lock.current) {
+        try { const raw = await decode(v); if (raw && loop.current === id) await scan(raw, false); } catch {}
+      }
+      setTimeout(() => requestAnimationFrame(tick), 200);
+    };
+    requestAnimationFrame(tick);
   }
-  useEffect(() => { if (cam === 'on' && video.current && stream.current) { video.current.srcObject = stream.current; video.current.play().catch(() => {}); } }, [cam]);
+  // video elementi natija kartasi almashganda qayta yaratiladi — oqimni qayta ulaymiz
+  useEffect(() => { if (cam === 'on' && !res && video.current && stream.current) { video.current.srcObject = stream.current; video.current.play().catch(() => {}); } }, [cam, res]);
+
+  // Zaxira: kamera ochilmasa, QR rasmini suratga olib o'qish
+  async function readPhoto(e) {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const url = URL.createObjectURL(f);
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const decode = await getDecoder();
+      const raw = await decode(img);
+      URL.revokeObjectURL(url);
+      if (raw) await scan(raw, false); else setRes({ status: 'error', reason: "QR kod topilmadi. Kodni aniqroq va yaqinroq suratga oling." });
+    } catch { setRes({ status: 'error', reason: "Rasmni o'qib bo'lmadi. Qayta urinib ko'ring yoki kodni qo'lda kiriting." }); }
+  }
 
   const next = () => { setRes(null); setCode(''); setTimeout(() => { lock.current = false; }, 300); };
   const tone = !res ? '' : ['in', 'repeat'].includes(res.status) ? 'ok' : res.status === 'late' ? 'warn' : 'bad';
@@ -76,8 +120,13 @@ export default function Scanner({ centerId }) {
           <div className="card cx-cam">
             {cam === 'on' ? <video ref={video} playsInline muted aria-label="Kamera" /> : (
               <div className="cx-cam-ph">
-                <p>{cam === 'unsupported' ? "Bu brauzer QR o'qishni qo'llamaydi. Android'da Chrome'dan foydalaning yoki EduSearcher ilovasidagi «Kirish nazorati»ni oching. Hozircha kodni qo'lda kiriting." : cam === 'denied' ? "Kameraga ruxsat berilmadi. Brauzer sozlamasidan ruxsat bering yoki kodni kiriting." : "O'quvchi ilovadagi ID kartasini ochib, QR kodni kameraga ko'rsatadi."}</p>
-                {cam !== 'unsupported' ? <button type="button" className="btn" onClick={start}>Kamerani yoqish</button> : null}
+                <p>{cam === 'unsupported' ? "Bu brauzerda kameradan foydalanib bo'lmaydi. Saytni Safari yoki Chrome'da oching (Telegram/Instagram ichidagi brauzerda ishlamaydi) yoki rasm orqali o'qing, yoxud kodni qo'lda kiriting."
+                  : cam === 'denied' ? "Kameraga ruxsat berilmadi. iPhone: manzil qatoridagi «aA» → «Veb-sayt sozlamalari» → Kamera → Ruxsat. Android: qulf belgisi → Ruxsatlar → Kamera. Keyin qayta urinib ko'ring."
+                  : cam === 'nocam' ? "Kamera topilmadi yoki boshqa ilova band qilgan. Boshqa ilovalarni yoping va qayta urinib ko'ring."
+                  : "O'quvchi ilovadagi ID kartasini ochib, QR kodni kameraga ko'rsatadi."}</p>
+                {cam !== 'unsupported' ? <button type="button" className="btn" onClick={start}>{cam === 'off' ? 'Kamerani yoqish' : 'Qayta urinish'}</button> : null}
+                {cam !== 'off' ? <button type="button" className="btn ghost" onClick={() => fileIn.current?.click()}>Rasm orqali o'qish</button> : null}
+                <input ref={fileIn} type="file" accept="image/*" capture="environment" hidden onChange={readPhoto} />
               </div>
             )}
             {cam === 'on' ? <button type="button" className="btn ghost sm cx-cam-off" onClick={stop}>Kamerani o'chirish</button> : null}
