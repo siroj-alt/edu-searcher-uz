@@ -6,6 +6,8 @@ import { rpcMsg } from '../../lib/auth';
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU');
 const csvCell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 const STATE = { ok: 'Hisobga kiradi', rad: "O'quvchi «yozilmadim» dedi", qisqa: "14 kun ichida tashladi" };
+const fmtM = (d) => (d ? new Date(d).toLocaleDateString('ru-RU', { month: '2-digit', year: 'numeric' }) : '');
+const pct = (r) => { const v = Math.round(Number(r || 0) * 1000) / 10; return String(v).replace('.', ',') + '%'; };
 const monthOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const fmtD = (d) => (d ? new Date(d).toLocaleDateString('ru-RU') : '');
 
@@ -30,10 +32,10 @@ export default function Billing() {
   }, [month]);
 
   function exportCsv() {
-    const head = ['Markaz', 'Ariza raqami', "O'quvchi", 'Kurs', 'Boshlagan', 'Oylik narx', 'Holat', 'Summa', 'Sinov davri'];
+    const head = ['Markaz', 'Ariza raqami', "O'quvchi", 'Kurs', 'Oy', "To'lov summasi", 'Holat', 'Ulush summasi', 'Ulush %', 'Sinov davri'];
     const lines = [head.map(csvCell).join(',')];
     for (const c of data.centers || []) for (const it of c.items || []) {
-      lines.push([c.name, it.code, it.name, it.course, fmtD(it.start), it.fee || '', STATE[it.state] || it.state, it.state === 'ok' ? it.amount : 0, c.trial ? 'ha' : "yo'q"].map(csvCell).join(','));
+      lines.push([c.name, it.code, it.name, it.course, fmtM(it.start), it.fee || '', STATE[it.state] || it.state, it.state === 'ok' ? it.amount : 0, pct(c.rate), c.trial ? 'ha' : "yo'q"].map(csvCell).join(','));
     }
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -59,13 +61,13 @@ export default function Billing() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
             {stat(fmt(billable) + " so'm", "To'lanadigan summa (sinov davridan tashqari)")}
             {stat(fmt(data.total) + " so'm", 'Jami, sinov davri bilan')}
-            {stat(centers.reduce((s, c) => s + Number(c.ok_count || 0), 0), "Tasdiqlangan o'quvchilar")}
-            {stat(`${Math.round(Number(data.rate || 0) * 100)}% / ${fmt(data.flat)}`, "Tarif: birinchi oydan ulush / narx yo'q bo'lsa")}
+            {stat(centers.reduce((s, c) => s + Number(c.ok_count || 0), 0), "Hisobga kirgan to'lovlar")}
+            {stat(pct(data.rate), "Umumiy ulush: har oylik to'lovdan")}
           </div>
-          {!centers.length ? <div className="card muted">Bu oyda sayt orqali o'qishni boshlagan o'quvchi yo'q.</div> : (
+          {!centers.length ? <div className="card muted">Bu oy uchun tasdiqlangan to'lov yo'q.</div> : (
             <div className="card ascroll" style={{ padding: 0 }}>
               <table className="atable">
-                <thead><tr><th>Markaz</th><th>O'quvchilar</th><th>Hisobga kirmagan</th><th>Summa</th><th>Holat</th><th /></tr></thead>
+                <thead><tr><th>Markaz</th><th>To'lovlar</th><th>Hisobga kirmagan</th><th>Tushum</th><th>Ulush</th><th>Holat</th><th /></tr></thead>
                 <tbody>
                   {centers.map((c) => (
                     <FragmentRow key={c.id} c={c} open={!!open[c.id]} onToggle={() => setOpen((o) => ({ ...o, [c.id]: !o[c.id] }))} />
@@ -87,19 +89,20 @@ function FragmentRow({ c, open, onToggle }) {
         <td><a href={`/centers/${c.id}`} target="_blank" rel="noreferrer">{c.name}</a></td>
         <td>{c.ok_count}</td>
         <td>{c.skipped || 0}</td>
-        <td style={{ whiteSpace: 'nowrap' }}><b>{fmt(c.amount)} so'm</b></td>
+        <td style={{ whiteSpace: 'nowrap' }}>{fmt(c.base)} so'm</td>
+        <td style={{ whiteSpace: 'nowrap' }}><b>{fmt(c.amount)} so'm</b> <span className="muted">({pct(c.rate)})</span></td>
         <td>{c.trial ? <span className="bill-tag trial">Sinov davri</span> : <span className="bill-tag">To'lanadi</span>}</td>
         <td><button type="button" className="btn ghost sm" onClick={onToggle} aria-expanded={open}>{open ? 'Yopish' : "O'quvchilar"}</button></td>
       </tr>
       {open ? (
         <tr className="bill-items">
-          <td colSpan={6}>
+          <td colSpan={7}>
             <ul>
               {(c.items || []).map((it) => (
                 <li key={it.code + it.start} className={it.state === 'ok' ? '' : 'off'}>
                   <code>{it.code}</code>
                   <span>{it.name}{it.course ? ` · ${it.course}` : ''}</span>
-                  <span className="muted">{fmtD(it.start)}{it.fee ? ` · ${fmt(it.fee)} so'm/oy` : ''}</span>
+                  <span className="muted">{fmtM(it.start)}{it.fee ? ` · to'lov ${fmt(it.fee)} so'm` : ''}</span>
                   <span>{it.state === 'ok' ? `${fmt(it.amount)} so'm` : STATE[it.state]}</span>
                   <span className="muted">{it.confirmed === true ? "O'quvchi tasdiqladi" : it.confirmed === false ? "O'quvchi rad etdi" : 'Javob kutilmoqda'}</span>
                 </li>

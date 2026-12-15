@@ -32,8 +32,7 @@ export default function SiteSettings() {
       const o = Object.fromEntries((data || []).map((x) => [x.key, x.value]));
       setVals({
         verify_google: o.verify_google || '', verify_yandex: o.verify_yandex || '', metrica_id: o.metrica_id || '',
-        billing_rate: o.billing_rate != null ? String(Math.round(Number(o.billing_rate) * 100)) : '30',
-        billing_flat: o.billing_flat != null ? String(o.billing_flat) : '80000'
+        billing_rate: o.billing_rate != null ? String(Math.round(Number(o.billing_rate) * 1000) / 10) : '10'
       });
     });
   }, []);
@@ -55,15 +54,12 @@ export default function SiteSettings() {
   function saveBilling(e) {
     e.preventDefault();
     const pct = Number(String(vals.billing_rate).replace(',', '.'));
-    const flat = Number(String(vals.billing_flat).replace(/\D/g, ''));
     if (!(pct >= 0 && pct <= 100)) { setMsg((m) => ({ ...m, billing: { err: true, t: 'Ulush 0 dan 100 gacha bo\'lsin.' } })); return; }
-    if (!(flat >= 0 && flat <= 10000000)) { setMsg((m) => ({ ...m, billing: { err: true, t: 'Qat\'iy summa 0 dan 10 000 000 gacha bo\'lsin.' } })); return; }
     (async () => {
       setBusy('billing');
       const a = await supabase.rpc('admin_set_setting', { p_key: 'billing_rate', p_value: Math.round(pct * 10) / 1000 });
-      const b = a.error ? a : await supabase.rpc('admin_set_setting', { p_key: 'billing_flat', p_value: Math.round(flat) });
       setBusy('');
-      setMsg((m) => ({ ...m, billing: b.error ? { err: true, t: rpcMsg(b.error, "Saqlab bo'lmadi.") } : { t: "Saqlandi. Hamkorlik sahifasi va oylik hisob yangi tarif bilan hisoblanadi." } }));
+      setMsg((m) => ({ ...m, billing: a.error ? { err: true, t: rpcMsg(a.error, "Saqlab bo'lmadi.") } : { t: "Saqlandi. Hamkorlik sahifasi va oylik hisob yangi ulush bilan hisoblanadi. Alohida ulush belgilangan markazlarga bu ta'sir qilmaydi." } }));
     })();
   }
 
@@ -88,10 +84,9 @@ export default function SiteSettings() {
       <section className="card">
         <h2 className="h2">Hamkorlik tarifi</h2>
         <form className="set-f" onSubmit={saveBilling}>
-          <label htmlFor="s-rate">Birinchi oylik to'lovdan ulush, %</label>
+          <label htmlFor="s-rate">Har oylik to'lovdan ulush, % (hamma markazlar uchun umumiy)</label>
           <input id="s-rate" inputMode="decimal" value={vals.billing_rate} onChange={(e) => setVals((s) => ({ ...s, billing_rate: e.target.value }))} />
-          <label htmlFor="s-flat">Kurs narxi noma'lum bo'lsa, qat'iy summa (so'm)</label>
-          <input id="s-flat" inputMode="numeric" value={vals.billing_flat} onChange={(e) => setVals((s) => ({ ...s, billing_flat: e.target.value }))} />
+          <small className="muted">O'quvchi har oy to'laganda shu foiz ushlab qolinadi. Bitta markaz uchun alohida foizni «Markazlarga to'lov» bo'limida belgilaysiz.</small>
           <button type="submit" className="btn sm" disabled={busy === 'billing'} style={{ marginTop: 10 }}>{busy === 'billing' ? '...' : 'Tarifni saqlash'}</button>
           {note('billing')}
         </form>

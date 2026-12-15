@@ -293,6 +293,7 @@ function Payouts() {
                     <b>{c.name}</b>
                     <div className="muted">Shu oy tushum: {fmtSum(c.month_collected)} · Shu oy o'tkazildi: {fmtSum(c.month_paid_out)}{c.pending ? ` · ${c.pending} ta to'lov tasdiq kutmoqda` : ''}</div>
                     <div className="muted">Jami tushum {fmtSum(c.collected)} · o'tkazilgan {fmtSum(c.paid_out)} · xizmat haqi {fmtSum(c.fee)}</div>
+                    <RateRow c={c} onSaved={load} />
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="muted">Qoldiq</div>
@@ -333,9 +334,43 @@ function Payouts() {
   );
 }
 
+const pctText = (r) => String(Math.round(Number(r || 0) * 1000) / 10).replace('.', ',') + '%';
+
+// Markaz uchun alohida ulush (bo'sh = umumiy ulush)
+function RateRow({ c, onSaved }) {
+  const [v, setV] = useState('');
+  const [edit, setEdit] = useState(false);
+  const [st, setSt] = useState({ busy: false, err: '' });
+  async function save(clear) {
+    const n = clear ? null : Number(String(v).replace(',', '.'));
+    if (!clear && !(n >= 0 && n <= 100 && String(v).trim() !== '')) return setSt({ busy: false, err: "Ulush 0 dan 100 gacha bo'lsin." });
+    setSt({ busy: true, err: '' });
+    const { error } = await supabase.rpc('admin_set_center_commission', { p_center: c.id, p_rate: clear ? null : Math.round(n * 10) / 1000 });
+    if (error) return setSt({ busy: false, err: rpcMsg(error) });
+    setSt({ busy: false, err: '' }); setEdit(false); onSaved();
+  }
+  return (
+    <div className="muted" style={{ marginTop: 4 }}>
+      Ulush: <b>{pctText(c.rate)}</b>{c.rate_custom ? ' (shu markaz uchun alohida)' : ' (umumiy)'}{c.trial ? ' · sinov davri' : ''}{' '}
+      {edit ? (
+        <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input value={v} onChange={(e) => setV(e.target.value)} inputMode="decimal" placeholder="%" style={{ width: 70 }} aria-label="Markaz uchun ulush, foiz" />
+          <button type="button" className="btn sm" disabled={st.busy} onClick={() => save(false)}>Saqlash</button>
+          {c.rate_custom ? <button type="button" className="btn ghost sm" disabled={st.busy} onClick={() => save(true)}>Umumiyga qaytarish</button> : null}
+          <button type="button" className="btn ghost sm" onClick={() => setEdit(false)}>Yopish</button>
+        </span>
+      ) : <button type="button" className="btn ghost sm" onClick={() => { setV(String(Math.round(Number(c.rate || 0) * 1000) / 10).replace('.', ',')); setEdit(true); }}>O'zgartirish</button>}
+      {st.err ? <span className="formmsg err" role="alert"> {st.err}</span> : null}
+    </div>
+  );
+}
+
 function PayoutForm({ c, month, onDone, onCancel }) {
   const today = new Date().toISOString().slice(0, 10);
-  const [f, setF] = useState({ amount: String(Math.max(0, Number(c.balance) || 0)), fee: '0', period: month, reference: '', note: '', paid_on: today });
+  // Xizmat haqi taklifi: shu oy tushumidan ulush (sinov davrida 0), shu oyda allaqachon ushlab qolingani ayriladi
+  const sugFee = c.trial ? 0 : Math.min(Math.max(0, Number(c.balance) || 0), Math.max(0, Math.round(Number(c.month_collected || 0) * Number(c.rate || 0)) - Number(c.month_fee || 0)));
+  const sugAmount = Math.max(0, (Number(c.balance) || 0) - sugFee);
+  const [f, setF] = useState({ amount: String(sugAmount), fee: String(sugFee), period: month, reference: '', note: '', paid_on: today });
   const [st, setSt] = useState({ busy: false, err: '' });
   const amount = Number(digits(f.amount)) || 0, fee = Number(digits(f.fee)) || 0;
   async function save(e) {
@@ -362,6 +397,7 @@ function PayoutForm({ c, month, onDone, onCancel }) {
         <label>To'lov hujjati raqami<input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} maxLength={120} placeholder="Masalan: 0045 yoki tranzaksiya ID" /></label>
         <label>Izoh (ixtiyoriy)<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={300} /></label>
       </div>
+      <div className="muted">{c.trial ? 'Sinov davri: xizmat haqi olinmaydi.' : `Xizmat haqi taklifi: shu oy tushumi ${fmtSum(c.month_collected)} × ${pctText(c.rate)}${Number(c.month_fee) ? ` − allaqachon ushlangan ${fmtSum(c.month_fee)}` : ''}. Xohlasangiz o'zgartiring.`}</div>
       <div className="muted">Qoldiq: {fmtSum(c.balance)} → yozilgandan keyin {fmtSum(Number(c.balance) - amount - fee)}</div>
       <div className="row" style={{ justifyContent: 'flex-start' }}>
         <button className="btn sm" disabled={st.busy}>Saqlash</button>
