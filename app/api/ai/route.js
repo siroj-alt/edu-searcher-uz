@@ -95,7 +95,7 @@ Foydalanuvchi joylashuvini ulashgan: ${hasPos ? "ha (near_me ishlatish mumkin)" 
 
 // ===== Gemini (Google) =====
 // Google eski modellarni o'chirib turadi (2.0-flash 404 bergan) — shuning uchun ro'yxat + avtomatik topish
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'].filter(Boolean);
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'].filter(Boolean);
 let goodModel = null; // oxirgi ishlagan model (instance xotirasida)
 const gBase = () => process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
 
@@ -147,7 +147,7 @@ async function geminiMode(key, clean, pos, cats) {
       const model = models[0];
       const left = 50000 - (Date.now() - t0); // Vercel funksiyasi 60 s
       if (!model || left < 4000) throw new Error('gemini_unavailable');
-      try { out = await callGemini(key, model, system, contents, Math.min(14000, left - 1000)); goodModel = model; break; } catch (e) {
+      try { out = await callGemini(key, model, system, contents, Math.min(12000, left - 1000)); goodModel = model; break; } catch (e) {
         // Model topilmasa (404/400), band bo'lsa (429/5xx) yoki sekin bo'lsa (timeout) — keyingi modelga o'tamiz
         const nf = e.status === 404 || (e.status === 400 && /model/i.test(e.body || ''));
         const busy = e.status === 429 || e.status >= 500 || e.name === 'AbortError' || /aborted|fetch failed/i.test(e.message || '');
@@ -311,38 +311,3 @@ export async function POST(req) {
   }
 }
 
-// ===== VAQTINCHALIK diagnostika (Gemini qaysi model qancha vaqtda javob beradi). Kalit chiqarilmaydi. =====
-export async function GET(req) {
-  const u = new URL(req.url);
-  if (u.searchParams.get('diag') !== '1') return json({ ok: true });
-  const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (!key) return json({ error: 'kalit yoq' });
-  const names = await discoverGeminiModels(key);
-  const all = [];
-  try {
-    const r = await fetch(`${gBase()}/v1beta/models?pageSize=200`, { headers: { 'x-goog-api-key': key }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    const j = await r.json();
-    for (const m of j.models || []) if (/gemini/.test(m.name) && (m.supportedGenerationMethods || []).includes('generateContent')) all.push(String(m.name).replace(/^models\//, ''));
-  } catch (e) { all.push('list_err:' + e.message); }
-  const cands = [...new Set([...names.slice(0, 3), ...all.filter((n) => /flash-lite$/.test(n)).slice(0, 2)])];
-  const variants = [
-    ['default', {}],
-    ['think_low', { thinkingConfig: { thinkingLevel: 'low' } }],
-    ['think_budget0', { thinkingConfig: { thinkingBudget: 0 } }]
-  ];
-  const jobs = [];
-  for (const m of cands) for (const [vn, extra] of variants) jobs.push((async () => {
-    const t = Date.now();
-    try {
-      const r = await fetch(`${gBase()}/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-        method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(25000),
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: "Bir jumlada salom ayt." }] }], generationConfig: { maxOutputTokens: 200, ...extra } })
-      });
-      const txt = await r.text();
-      let out = ''; try { out = JSON.parse(txt)?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || ''; } catch {}
-      return { model: m, variant: vn, status: r.status, ms: Date.now() - t, out: out.slice(0, 60), err: r.ok ? '' : txt.slice(0, 160) };
-    } catch (e) { return { model: m, variant: vn, status: 0, ms: Date.now() - t, err: e.name }; }
-  })());
-  return json({ stable_flash: names.slice(0, 8), all_gemini: all.slice(0, 40), tests: await Promise.all(jobs) });
-}
