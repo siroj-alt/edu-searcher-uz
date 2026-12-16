@@ -95,7 +95,7 @@ Foydalanuvchi joylashuvini ulashgan: ${hasPos ? "ha (near_me ishlatish mumkin)" 
 
 // ===== Gemini (Google) =====
 // Google eski modellarni o'chirib turadi (2.0-flash 404 bergan) — shuning uchun ro'yxat + avtomatik topish
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-3-flash', 'gemini-2.5-flash'].filter(Boolean);
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'].filter(Boolean);
 let goodModel = null; // oxirgi ishlagan model (instance xotirasida)
 const gBase = () => process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
 
@@ -109,15 +109,15 @@ async function discoverGeminiModels(key) {
     return (j.models || [])
       .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
       .map((m) => String(m.name || '').replace(/^models\//, ''))
-      .filter((n) => /^gemini-[\d.]+-flash$/.test(n))
+      .filter((n) => /^gemini-[\d.]+-flash(-lite)?$/.test(n))
       .sort((a, b) => ver(b) - ver(a));
   } catch { return []; }
 }
 const G_TOOLS = [{ functionDeclarations: [{ name: TOOLS[0].name, description: TOOLS[0].description, parameters: TOOLS[0].input_schema }] }];
 
-async function callGemini(key, model, system, contents) {
+async function callGemini(key, model, system, contents, ms = 14000) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 22000);
+  const t = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(`${gBase()}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', signal: ctl.signal, cache: 'no-store',
@@ -139,18 +139,25 @@ async function geminiMode(key, clean, pos, cats) {
   const system = systemPrompt(cats, !!pos);
   let cards = [];
   let models = [...new Set([goodModel, ...GEMINI_MODELS].filter(Boolean))];
-  let discovered = false;
+  let discovered = false, saw404 = false;
+  const t0 = Date.now();
   for (let i = 0; i < 3; i++) {
     let out;
     for (;;) {
       const model = models[0];
-      try { out = await callGemini(key, model, system, contents); goodModel = model; break; } catch (e) {
-        const bad = e.status === 404 || (e.status === 400 && /model/i.test(e.body || ''));
-        if (!bad) throw e;
+      const left = 50000 - (Date.now() - t0); // Vercel funksiyasi 60 s
+      if (!model || left < 4000) throw new Error('gemini_unavailable');
+      try { out = await callGemini(key, model, system, contents, Math.min(14000, left - 1000)); goodModel = model; break; } catch (e) {
+        // Model topilmasa (404/400), band bo'lsa (429/5xx) yoki sekin bo'lsa (timeout) — keyingi modelga o'tamiz
+        const nf = e.status === 404 || (e.status === 400 && /model/i.test(e.body || ''));
+        const busy = e.status === 429 || e.status >= 500 || e.name === 'AbortError' || /aborted|fetch failed/i.test(e.message || '');
+        if (!nf && !busy) throw e;
+        if (nf) saw404 = true;
+        console.error('ai: gemini model skipped', model, e.status || e.name);
         if (model === goodModel) goodModel = null;
         models = models.slice(1);
-        // Ro'yxat tugasa — Google'dan hozir mavjud modellarni so'raymiz (bir marta)
-        if (!models.length && !discovered) {
+        // Ro'yxat tugasa va nomlar topilmagan bo'lsa — Google'dan hozir mavjud modellarni so'raymiz (bir marta)
+        if (!models.length && saw404 && !discovered) {
           discovered = true;
           const tried = new Set([...GEMINI_MODELS, model]);
           models = (await discoverGeminiModels(key)).filter((n) => !tried.has(n)).slice(0, 3);
