@@ -94,22 +94,39 @@ Foydalanuvchi joylashuvini ulashgan: ${hasPos ? "ha (near_me ishlatish mumkin)" 
 }
 
 // ===== Gemini (Google) =====
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean);
+// Google eski modellarni o'chirib turadi (2.0-flash 404 bergan) — shuning uchun ro'yxat + avtomatik topish
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-3-flash', 'gemini-2.5-flash'].filter(Boolean);
+let goodModel = null; // oxirgi ishlagan model (instance xotirasida)
+const gBase = () => process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
+
+// Google'ning o'z ro'yxatidan eng yangi barqaror "flash" modellarni topadi
+async function discoverGeminiModels(key) {
+  try {
+    const r = await fetch(`${gBase()}/v1beta/models?pageSize=200`, { headers: { 'x-goog-api-key': key }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return [];
+    const j = await r.json();
+    const ver = (n) => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+    return (j.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => /^gemini-[\d.]+-flash$/.test(n))
+      .sort((a, b) => ver(b) - ver(a));
+  } catch { return []; }
+}
 const G_TOOLS = [{ functionDeclarations: [{ name: TOOLS[0].name, description: TOOLS[0].description, parameters: TOOLS[0].input_schema }] }];
 
 async function callGemini(key, model, system, contents) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 22000);
   try {
-    const base = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
-    const r = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const r = await fetch(`${gBase()}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', signal: ctl.signal, cache: 'no-store',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents,
         tools: G_TOOLS,
-        generationConfig: { temperature: 0.6, maxOutputTokens: 2048 }
+        generationConfig: { temperature: 0.6, maxOutputTokens: 4096 }
       })
     });
     if (!r.ok) { const e = new Error('gemini_' + r.status); e.status = r.status; e.body = (await r.text().catch(() => '')).slice(0, 300); throw e; }
@@ -121,14 +138,24 @@ async function geminiMode(key, clean, pos, cats) {
   const contents = clean.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
   const system = systemPrompt(cats, !!pos);
   let cards = [];
-  let models = [...GEMINI_MODELS];
+  let models = [...new Set([goodModel, ...GEMINI_MODELS].filter(Boolean))];
+  let discovered = false;
   for (let i = 0; i < 3; i++) {
     let out;
     for (;;) {
-      try { out = await callGemini(key, models[0], system, contents); break; } catch (e) {
-        // Model nomi topilmasa keyingisini sinaymiz
-        if ((e.status === 404 || e.status === 400 && /model/i.test(e.body || '')) && models.length > 1) { models = models.slice(1); continue; }
-        throw e;
+      const model = models[0];
+      try { out = await callGemini(key, model, system, contents); goodModel = model; break; } catch (e) {
+        const bad = e.status === 404 || (e.status === 400 && /model/i.test(e.body || ''));
+        if (!bad) throw e;
+        if (model === goodModel) goodModel = null;
+        models = models.slice(1);
+        // Ro'yxat tugasa — Google'dan hozir mavjud modellarni so'raymiz (bir marta)
+        if (!models.length && !discovered) {
+          discovered = true;
+          const tried = new Set([...GEMINI_MODELS, model]);
+          models = (await discoverGeminiModels(key)).filter((n) => !tried.has(n)).slice(0, 3);
+        }
+        if (!models.length) throw e;
       }
     }
     const content = out?.candidates?.[0]?.content;
