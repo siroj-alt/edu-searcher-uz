@@ -1,0 +1,133 @@
+/* ===== v11: yangi footer (telefon va kompyuter), beta belgisi, AI maslahatchi ===== */
+
+/* Beta belgisi */
+.beta{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;font-weight:800;letter-spacing:.05em;line-height:1.5;text-transform:uppercase;font-style:normal;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.tnav .beta{margin-left:5px}
+
+/* ----- Footer ----- */
+.sfoot{position:relative;isolation:isolate;overflow:hidden;margin-top:64px;background:var(--foot);color:var(--foot-muted);border-top:4px solid color-mix(in srgb,var(--foot-accent) 55%,var(--foot))}
+.sfoot::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.07;pointer-events:none;background-size:84px 84px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Crect x='18' y='18' width='48' height='48'/%3E%3Crect x='18' y='18' width='48' height='48' transform='rotate(45 42 42)'/%3E%3Ccircle cx='42' cy='42' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.sf-in{display:grid;grid-template-columns:minmax(280px,420px) 1fr;column-gap:64px;row-gap:26px;align-items:start;padding-top:46px;padding-bottom:30px}
+.sf-own{grid-column:1;grid-row:1 / span 2}
+.sf-name{margin:0;display:flex;flex-direction:column;gap:4px}
+.sf-name b{color:var(--foot-ink);font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.sf-name span{color:var(--foot-muted);font-size:17px}
+.sf-dev{display:block;width:min(380px,100%);height:auto;margin-top:20px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.32))}
+.sf-links{grid-column:2;justify-self:end;width:min(100%,560px);display:grid;grid-template-columns:repeat(2,1fr);gap:28px 56px}
+.sf-links ul{list-style:none;margin:0;padding:0;display:grid;gap:15px;align-content:start}
+.sf-links a{display:inline-flex;align-items:center;color:var(--foot-ink);font-size:16px;font-weight:700;opacity:.94;transition:color .2s,opacity .2s}
+.sf-links a:hover{color:var(--foot-accent);opacity:1}
+.sf-links .beta{background:var(--foot-accent);color:var(--foot)}
+.sf-seo{grid-column:2;justify-self:end;width:min(100%,560px);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px}
+.sf-seo a{color:var(--foot-muted);transition:color .2s}
+.sf-seo a:hover{color:var(--foot-ink)}
+.sf-bottom{grid-column:1 / -1;margin-top:8px;padding-top:20px;border-top:1px solid var(--foot-line);display:flex;justify-content:space-between;align-items:center;gap:10px 28px;flex-wrap:wrap;font-size:13.5px}
+.sf-bottom p{margin:0;color:var(--foot-muted);max-width:640px}
+.sf-legal{display:flex;flex-wrap:wrap;gap:8px 24px}
+.sf-legal a{color:var(--foot-ink);opacity:.9}
+.sf-legal a:hover{color:var(--foot-accent);opacity:1}
+body:has(.xmap) .sfoot{display:none}
+
+@media (max-width:1000px){
+  .sf-in{grid-template-columns:1fr 1fr;column-gap:40px}
+  .sf-links{gap:24px 36px}
+}
+@media (max-width:760px){
+  .sf-in{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding-top:30px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .sf-name{display:block;line-height:1.5}
+  .sf-name b{font-size:19px;margin-right:6px}
+  .sf-name span{font-size:17px}
+  .sf-dev{width:min(300px,76%);margin-top:16px}
+  .sf-links{width:100%;justify-self:stretch;grid-template-columns:1fr 1fr;gap:20px 18px}
+  .sf-links ul{gap:14px}
+  .sf-links a{font-size:16px}
+  .sf-seo{width:100%;justify-self:stretch;gap:6px 14px}
+  .sf-bottom{flex-direction:column;align-items:flex-start;gap:14px;margin-top:0;padding-top:18px}
+}
+
+/* ----- Pastki menyu: 5 ta bo'lim, AI belgisi ----- */
+@media (max-width:760px){
+  .bn-ind{width:calc((100% - 12px) / 5)}
+  .bnav a{font-size:10.5px}
+  .bnav .bn-beta{position:absolute;top:3px;left:calc(50% + 5px);padding:1px 5px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:8px;font-weight:800;letter-spacing:.04em;line-height:1.35;text-transform:uppercase;font-style:normal}
+}
+
+/* ----- AI maslahatchi ----- */
+.aic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.aic-head .h1s{margin:0}
+.aic-head .beta{font-size:12px;padding:3px 10px;margin-left:0}
+.aic-lead{max-width:680px;margin-bottom:16px}
+.aic-box{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.aic-log{padding:18px;display:flex;flex-direction:column;gap:14px;min-height:180px;max-height:min(62vh,600px);overflow-y:auto;overscroll-behavior:contain}
+.aic-m{display:flex;gap:10px;align-items:flex-start}
+.aic-m.u{justify-content:flex-end}
+.aic-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent,#fff)}
+.aic-av svg{width:18px;height:18px}
+.aic-b{max-width:min(88%,600px);padding:12px 15px;border-radius:18px;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+.aic-m.a .aic-b{background:var(--soft);color:var(--text);border-top-left-radius:6px}
+.aic-m.u .aic-b{background:var(--accent);color:var(--on-accent,#fff);border-top-right-radius:6px}
+.aic-b p{margin:0}
+.aic-b p+p,.aic-b ul+p,.aic-b p+ul{margin-top:8px}
+.aic-b ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.aic-body{display:grid;gap:10px;min-width:0;max-width:min(92%,640px)}
+.aic-body .aic-b{max-width:none}
+.aic-cards{display:grid;gap:8px}
+.aic-mode{font-size:12.5px;color:var(--muted)}
+.aic-start{padding:0 18px 4px;display:grid;gap:10px}
+.aic-start b{font-size:14px;color:var(--muted);font-weight:600}
+.aic-form{display:flex;gap:8px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line)}
+.aic-form textarea{flex:1;min-width:0;min-height:48px;max-height:140px;resize:none;padding:13px 15px;border-radius:18px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
+.aic-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.aic-send{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .15s}
+.aic-send:active{transform:scale(.94)}
+.aic-send:disabled{opacity:.45;cursor:not-allowed}
+.aic-send svg{width:20px;height:20px}
+.aic-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 12px}
+.aic-note{margin-top:12px;font-size:13px;color:var(--muted);max-width:680px}
+.aic-dots{display:inline-flex;gap:5px;padding:4px 2px}
+.aic-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5;animation:aicd 1.1s infinite ease-in-out}
+.aic-dots i:nth-child(2){animation-delay:.18s}
+.aic-dots i:nth-child(3){animation-delay:.36s}
+@keyframes aicd{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.aic-dots i{animation:none}.aic-send{transition:none}}
+@media (max-width:760px){
+  .aic-log{padding:14px;max-height:none;min-height:220px}
+  .aic-b{max-width:92%;font-size:15px}
+  .aic-body{max-width:calc(100% - 44px)}
+  .aic-start{padding:0 14px 4px}
+}
+
+/* AI banneri (bosh sahifa, kurs tanlash) */
+.tbanner.ai{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--card,#fff)),color-mix(in srgb,var(--accent) 19%,var(--card,#fff)));border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.tbanner.ai i{background:var(--accent);color:var(--on-accent,#fff);font-size:16px;letter-spacing:.02em}
+.tbanner.ai b::after{content:'beta';margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
+
+.tnav a{white-space:nowrap}
+.aic-start .chips{margin:0}
+.aic-start .chips button{min-height:40px;padding:8px 14px;border-radius:16px;border:1px solid var(--line2,var(--line));background:var(--card);color:var(--text);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer;transition:background .2s,transform .12s}
+.aic-start .chips button:hover{background:var(--soft)}
+.aic-start .chips button:active{transform:scale(.97)}
+.aic-start .chips button:disabled{opacity:.55;cursor:not-allowed}
+.aic-cards .rec-item{padding:12px 14px;gap:12px}
+.aic-cards .rec-m{width:56px;height:56px;border-width:3px}
+.aic-cards .rec-b{display:grid;gap:3px;min-width:0;font-size:14.5px;line-height:1.4}
+.aic-cards .rec-b>b{font-size:15.5px}
+.aic-cards .rec-r{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.aic-cards .rec-r em{font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--accent-d)}
+
+/* Yuqori menyu: AI havolasi qo'shilgani uchun tor ekranlarda Viloyatlar yashiriladi (footerda bor), AI qisqa yoziladi */
+@media (min-width:761px) and (max-width:1240px){.tnav a[href="/markazlar"]{display:none}}
+@media (max-width:1180px){.tn-long{display:none}}
+@media (min-width:761px) and (max-width:1100px){.tnav a[href="/kurs-tanlash"]{display:none}}
+@media (min-width:761px) and (max-width:900px){.topin{gap:10px!important}.tnav{margin-left:0!important}.tnav a{padding:9px 9px!important}.logo span{font-size:19px}}
+
+/* AI banneri: matn ranglari yashil mavzuga mos */
+.tbanner.ai{color:var(--text)}
+.tbanner.ai small{color:var(--muted)}
+.tbanner.ai em{color:var(--accent)}
+@media (max-width:760px){
+  .sf-name b{font-size:17px}
+  .sf-name span{font-size:15px}
+}
+@media (min-width:761px) and (max-width:840px){.top .logo>span{display:none}}

@@ -10,7 +10,7 @@ import './v7.css';
 import './v8.css';
 import './v9.css';
 import './v10.css';
-import Link from 'next/link';
+import './v11.css';
 import { Manrope } from 'next/font/google';
 import { THEME_SCRIPT } from '../lib/theme';
 import { LANG_SCRIPT } from '../lib/i18n';
@@ -26,10 +26,8 @@ import UpdateCheck from '../components/UpdateCheck';
 import SourceCapture from '../components/SourceCapture';
 import FirstVisit from '../components/FirstVisit';
 import SiteMeta from '../components/SiteMeta';
-import ProjectCredit from '../components/ProjectCredit';
-import LogoMark from '../components/LogoMark';
+import SiteFooter from '../components/SiteFooter';
 import { SITE, jsonLd } from '../lib/seo';
-import { REGIONS } from '../lib/regions';
 
 const inter = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font', display: 'swap' });
 
@@ -66,8 +64,6 @@ const ORG = {
   ]
 };
 
-const TOP_REGIONS = REGIONS.slice(0, 6);
-
 export default function RootLayout({ children }) {
   return (
     <html lang="uz" className={inter.variable} data-theme="light" suppressHydrationWarning>
@@ -83,51 +79,7 @@ export default function RootLayout({ children }) {
       <body>
         <Nav />
         <main>{children}</main>
-        <footer className="foot2">
-          <div className="wrap">
-            <div className="fgrid">
-              <div className="fabout">
-                <Link href="/" className="flogo"><LogoMark size={36} id="lm-foot" /><span>Edu<b>Searcher</b></span></Link>
-                <p>O'zbekiston bo'ylab o'quv markazlari katalogi: kurs, daraja va manzilingizga qarab eng mos markazni toping.</p>
-              </div>
-              <div>
-                <h4>Bo'limlar</h4>
-                <ul>
-                  <li><Link href="/search">Barcha markazlar</Link></li>
-                  <li><Link href="/xarita">Xarita</Link></li>
-                  <li><Link href="/markazlar">Viloyatlar bo'yicha</Link></li>
-                  <li><Link href="/markaz-royxat">Markazlar uchun ro'yxatdan o'tish</Link></li>
-                  <li><Link href="/markaz-kabineti">Markazlar uchun kabinet</Link></li>
-                  <li><Link href="/hamkorlik">Hamkorlik shartlari</Link></li>
-                  <li><Link href="/narxlar">Kurs narxlari indeksi</Link></li>
-                  <li><Link href="/maxfiylik">Maxfiylik siyosati</Link></li>
-                  <li><Link href="/foydalanish-shartlari">Foydalanish shartlari</Link></li>
-                  <li><Link href="/saqlangan">Saqlanganlar</Link></li>
-                  <li><Link href="/kabinet">Shaxsiy kabinet</Link></li>
-                  <li><Link href="/ilova">Telefon ilovasi</Link></li>
-                </ul>
-              </div>
-              <div>
-                <h4>Viloyatlar</h4>
-                <ul>{TOP_REGIONS.map((r) => <li key={r.slug}><Link href={`/markazlar/${r.slug}`}>{r.short}</Link></li>)}</ul>
-              </div>
-              <div>
-                <h4>Yo'nalishlar</h4>
-                <ul>
-                  <li><Link href="/markazlar/toshkent/ingliz-tili">Ingliz tili</Link></li>
-                  <li><Link href="/markazlar/toshkent/ielts">IELTS</Link></li>
-                  <li><Link href="/markazlar/toshkent/it">IT va dasturlash</Link></li>
-                  <li><Link href="/markazlar/toshkent/matematika">Matematika</Link></li>
-                </ul>
-              </div>
-            </div>
-            <div className="fcopy">
-              <span>© {new Date().getFullYear()} EduSearcher · O'zbekiston o'quv markazlari katalogi</span>
-              <span>Xarita: © Yandex Xaritalar</span>
-            </div>
-          </div>
-        <ProjectCredit />
-        </footer>
+        <SiteFooter />
         <BottomNav />
         <Tracker />
         <Motion />

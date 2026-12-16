@@ -30,6 +30,7 @@ export default async function sitemap() {
     ...page('/maxfiylik', 'yearly', 0.2),
     ...page('/hisobni-ochirish', 'yearly', 0.1),
     ...page('/kurs-tanlash', 'monthly', 0.6),
+    ...page('/ai', 'monthly', 0.5),
     ...page('/foydalanish-shartlari', 'yearly', 0.2)
   ];
   const regCat = new Set();

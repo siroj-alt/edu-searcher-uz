@@ -18,6 +18,7 @@ export default function Nav() {
           <Link href="/xarita">Xarita</Link>
           <Link href="/markazlar">Viloyatlar</Link>
           <Link href="/kurs-tanlash">Kurs tanlash</Link>
+          <Link href="/ai">AI<span className="tn-long"> maslahatchi</span><i className="beta" aria-label="beta versiya">beta</i></Link>
           <Link href="/saqlangan" className="sv">Saqlanganlar<SavedCount /></Link>
         </nav>
         <div className="tacts">

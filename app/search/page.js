@@ -172,6 +172,13 @@ export default async function Search({ searchParams, home = false }) {
             <em aria-hidden="true">›</em>
           </Link>
         ) : null}
+        {home && !nFilters && !q ? (
+          <Link href="/ai" className="tbanner ai">
+            <i aria-hidden="true">AI</i>
+            <span><b>AI maslahatchi</b><small>Maqsadingizni yozing, mos kurslarni tanlab beramiz va savollaringizga javob beramiz.</small></span>
+            <em aria-hidden="true">›</em>
+          </Link>
+        ) : null}
         <div className="sec">
           <h2>{q ? `«${q}» bo'yicha` : where} <span className="muted">({centers.length})</span></h2><i />
           <Link href={'/xarita' + (region ? '?region=' + region.slug : '')}>Xaritada <Icon name="arrow" /></Link>
