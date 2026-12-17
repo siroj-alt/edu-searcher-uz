@@ -153,7 +153,7 @@ async function geminiMode(key, clean, pos, cats) {
         const busy = e.status === 429 || e.status >= 500 || e.name === 'AbortError' || /aborted|fetch failed/i.test(e.message || '');
         if (!nf && !busy) throw e;
         if (nf) saw404 = true;
-        console.error('ai: gemini model skipped', model, e.status || e.name);
+        console.warn('ai: gemini model skipped', model, e.status || e.name);
         if (model === goodModel) goodModel = null;
         models = models.slice(1);
         // Ro'yxat tugasa va nomlar topilmagan bo'lsa — Google'dan hozir mavjud modellarni so'raymiz (bir marta)
